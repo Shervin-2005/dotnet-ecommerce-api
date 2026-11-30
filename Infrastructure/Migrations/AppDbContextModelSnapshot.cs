@@ -971,6 +971,57 @@ namespace Infrastructure.Migrations
                     b.ToTable("RefreshToken");
                 });
 
+            modelBuilder.Entity("Domain.Entities.ReviewReport", b =>
+                {
+                    b.Property<int>("ReviewReportId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ReviewReportId"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int?>("ProductReviewId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ReportedReviewComment")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<int>("ReportedReviewRating")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ReporterUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("ResolvedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("ReviewReportId");
+
+                    b.HasIndex("ReporterUserId");
+
+                    b.HasIndex("ProductReviewId", "ReporterUserId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("ReviewReports");
+                });
+
             modelBuilder.Entity("Domain.Entities.SupportConversation", b =>
                 {
                     b.Property<int>("SupportConversationId")
@@ -1479,6 +1530,24 @@ namespace Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Domain.Entities.ReviewReport", b =>
+                {
+                    b.HasOne("Domain.Entities.ProductReview", "ProductReview")
+                        .WithMany("Reports")
+                        .HasForeignKey("ProductReviewId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Domain.Entities.User", "ReporterUser")
+                        .WithMany()
+                        .HasForeignKey("ReporterUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ProductReview");
+
+                    b.Navigation("ReporterUser");
+                });
+
             modelBuilder.Entity("Domain.Entities.SupportConversation", b =>
                 {
                     b.HasOne("Domain.Entities.User", "AssignedAdmin")
@@ -1622,6 +1691,11 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Domain.Entities.ProductAttribute", b =>
                 {
                     b.Navigation("Values");
+                });
+
+            modelBuilder.Entity("Domain.Entities.ProductReview", b =>
+                {
+                    b.Navigation("Reports");
                 });
 
             modelBuilder.Entity("Domain.Entities.SupportConversation", b =>
