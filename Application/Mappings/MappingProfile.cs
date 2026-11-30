@@ -9,6 +9,7 @@ using Application.DTOs.Brand;
 using Application.DTOs.FlashSale;
 using Application.DTOs.Menu;
 using Application.DTOs.OfferCode;
+using Application.DTOs.ReviewReport;
 using AutoMapper;
 using Domain.Entities;
 using Domain.Entities.Menu;
@@ -82,6 +83,13 @@ namespace Application.Mappings
                         $"{src.User.FirstName} {src.User.LastName}".Trim())
                 );
             
+            //ReviewReport
+            CreateMap<ReviewReport, ReviewReportDto>()
+                .ForMember(
+                    dest => dest.ReporterName,
+                    opt => opt.MapFrom(src =>
+                        $"{src.ReporterUser.FirstName} {src.ReporterUser.LastName}".Trim())
+                );
             //Cart Item
             CreateMap<CartItem, CartItemDto>()
                 .ForMember(dest => dest.ProductVariantId,
