@@ -28,6 +28,7 @@ namespace Infrastructure.Data
         public DbSet<FlashSaleItem> FlashSaleItems { get; set; } = null!;
         public DbSet<Menu> Menus { get; set; } = null!;
         public DbSet<MenuItem> MenuItems { get; set; } = null!;
+        public DbSet<ReviewReport> ReviewReports { get; set; }
         
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

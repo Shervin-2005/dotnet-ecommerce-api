@@ -16,5 +16,6 @@ public class ProductReview
     public DateTime UpdatedAt { get; set; }
     
     public Product Product { get; set; } = null!;
+    public ICollection<ReviewReport> Reports { get; set; } = new List<ReviewReport>();
     public User User { get; set; } = null!;
 }
