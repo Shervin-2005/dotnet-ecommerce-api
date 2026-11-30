@@ -9,6 +9,7 @@ using Application.Interfaces.Order;
 using Application.Interfaces.Payment;
 using Application.Interfaces.Product;
 using Application.Interfaces.Review;
+using Application.Interfaces.ReviewReport;
 using Application.Interfaces.SupportChat;
 using Application.Interfaces.UserAndAuth;
 using Infrastructure.Data;
@@ -34,6 +35,7 @@ namespace Infrastructure.Repositories
         private IOtpVerificationRepository? _otpVerifications;
         private IRefreshTokenRepository? _refreshTokens;
         private IReviewRepository? _reviews;
+        private IReviewReportRepository? _reviewReports;
         private ICartRepository? _carts;
         private ICartItemRepository? _cartItems;
         private IOrderRepository? _orders;
@@ -65,6 +67,7 @@ namespace Infrastructure.Repositories
         public IOtpVerificationRepository OtpVerifications => _otpVerifications ??= new OtpVerificationRepository(_context);
         public IRefreshTokenRepository RefreshTokens => _refreshTokens ??= new RefreshTokenRepository(_context);
         public IReviewRepository Reviews => _reviews ??= new ReviewRepository(_context);
+        public IReviewReportRepository ReviewReports => _reviewReports ??= new ReviewReportRepository(_context);
         public ICartRepository Carts => _carts ??= new CartRepository(_context);
         public ICartItemRepository CartItems =>  _cartItems ??= new CartItemRepository(_context);
         public IOrderRepository Orders => _orders ??= new OrderRepository(_context);
