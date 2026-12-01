@@ -29,6 +29,7 @@ namespace Infrastructure.Data
         public DbSet<Menu> Menus { get; set; } = null!;
         public DbSet<MenuItem> MenuItems { get; set; } = null!;
         public DbSet<ReviewReport> ReviewReports { get; set; }
+        public DbSet<ReviewReaction> ReviewReactions { get; set; }
         
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
