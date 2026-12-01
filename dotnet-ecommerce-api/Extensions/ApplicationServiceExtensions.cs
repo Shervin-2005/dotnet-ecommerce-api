@@ -8,6 +8,7 @@ using Application.Interfaces.Order;
 using Application.Interfaces.Payment;
 using Application.Interfaces.Product;
 using Application.Interfaces.Review;
+using Application.Interfaces.ReviewReaction;
 using Application.Interfaces.ReviewReport;
 using Application.Interfaces.SupportChat;
 using Application.Interfaces.UserAndAuth;
@@ -34,6 +35,7 @@ public static class ApplicationServiceExtensions
         services.AddScoped<IUserAddressService, UserAddressService>();
         services.AddScoped<IReviewService, ReviewService>();
         services.AddScoped<IReviewReportService, ReviewReportService>();
+        services.AddScoped<IReviewReactionService, ReviewReactionService>();
         services.AddScoped<ICartService, CartService>();
         services.AddScoped<IOrderService, OrderService>();
         services.AddScoped<IOrderCleanupJob, OrderCleanupJob>();
