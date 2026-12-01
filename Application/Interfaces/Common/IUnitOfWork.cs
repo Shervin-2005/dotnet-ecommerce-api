@@ -8,6 +8,7 @@ using Application.Interfaces.Order;
 using Application.Interfaces.Payment;
 using Application.Interfaces.Product;
 using Application.Interfaces.Review;
+using Application.Interfaces.ReviewReaction;
 using Application.Interfaces.ReviewReport;
 using Application.Interfaces.SupportChat;
 using Application.Interfaces.UserAndAuth;
@@ -32,6 +33,7 @@ namespace Application.Interfaces.Common
         IRefreshTokenRepository? RefreshTokens {  get; }
         IReviewRepository Reviews { get; }
         IReviewReportRepository ReviewReports { get; }
+        IReviewReactionRepository ReviewReactions { get; }
         ICartRepository Carts { get; }
         ICartItemRepository CartItems { get; }
         IOrderRepository Orders { get; }
