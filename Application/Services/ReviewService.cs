@@ -20,26 +20,43 @@ namespace Application.Services
             _mapper = mapper;
         }
 
-        public async Task<PagedResult<ReviewDto>> GetAllAsync(PaginationRequest request, CancellationToken cancellationToken = default)
+        public async Task<PagedResult<ReviewDto>> GetAllAsync(PaginationRequest request, int? userId = null, CancellationToken cancellationToken = default)
         {
             var result = await _unitOfWork.Reviews.GetAllPagedAsync(request, cancellationToken);
 
+            var reviews = _mapper.Map<List<ReviewDto>>(result.Items);
+
+            await EnrichWithReactionsAsync(reviews, userId);
+
             return new PagedResult<ReviewDto>
             {
-                Items = _mapper.Map<List<ReviewDto>>(result.Items),
+                Items = reviews,
                 Page = result.Page,
                 PageSize = result.PageSize,
                 TotalCount = result.TotalCount
             };
         }
+        
         public Task<PagedResult<ReviewDto>> GetAllPendingAsync(PaginationRequest request, CancellationToken cancellationToken = default)
         {
             return GetByStatusAsync(ReviewStatus.Pending, request, cancellationToken);
         }
 
-        public Task<PagedResult<ReviewDto>> GetAllApprovedAsync(PaginationRequest request, CancellationToken cancellationToken = default)
+        public async Task<PagedResult<ReviewDto>> GetAllApprovedAsync(PaginationRequest request, int? userId = null, CancellationToken cancellationToken = default)
         {
-            return GetByStatusAsync(ReviewStatus.Approved, request, cancellationToken);
+            var result = await _unitOfWork.Reviews.GetByStatusPagedAsync(ReviewStatus.Approved, request, cancellationToken);
+
+            var reviews = _mapper.Map<List<ReviewDto>>(result.Items);
+
+            await EnrichWithReactionsAsync(reviews, userId);
+
+            return new PagedResult<ReviewDto>
+            {
+                Items = reviews,
+                Page = result.Page,
+                PageSize = result.PageSize,
+                TotalCount = result.TotalCount
+            };
         }
 
         public Task<PagedResult<ReviewDto>> GetAllRejectedAsync(PaginationRequest request, CancellationToken cancellationToken = default)
@@ -47,10 +64,12 @@ namespace Application.Services
             return GetByStatusAsync(ReviewStatus.Rejected, request, cancellationToken);
         }
         
-        public async Task<IEnumerable<ReviewDto>> GetByProductAsync(int productId)
+        public async Task<IEnumerable<ReviewDto>> GetByProductAsync(int productId, int? userId = null)
         {
             var reviews = await _unitOfWork.Reviews.GetByProductAsync(productId);
-            return _mapper.Map<IEnumerable<ReviewDto>>(reviews);
+            var result = _mapper.Map<List<ReviewDto>>(reviews);
+            await EnrichWithReactionsAsync(result, userId);
+            return result;
         }
 
         public async Task<ReviewDto> CreateAsync(int productId, int userId, CreateReviewDto dto)
@@ -179,5 +198,41 @@ namespace Application.Services
                 TotalCount = result.TotalCount
             };
         }
+        
+        private async Task EnrichWithReactionsAsync(List<ReviewDto> reviews, int? userId)
+        {
+            if (reviews.Count == 0)
+                return;
+
+            var reviewIds = reviews.Select(r => r.ProductReviewId).ToList();
+
+            var counts = await _unitOfWork.ReviewReactions
+                .GetCountsByReviewIdsAsync(reviewIds);
+
+            var countsDictionary = counts.ToDictionary(r => r.ProductReviewId);
+
+            Dictionary<int, bool> userReactions = new();
+
+            if (userId.HasValue)
+            {
+                userReactions = await _unitOfWork.ReviewReactions
+                    .GetUserReactionsByReviewIdsAsync(reviewIds, userId.Value);
+            }
+
+            foreach (var review in reviews)
+            {
+                if (countsDictionary.TryGetValue(review.ProductReviewId, out var count))
+                {
+                    review.LikeCount = count.LikeCount;
+                    review.DislikeCount = count.DislikeCount;
+                }
+
+                if (userReactions.TryGetValue(review.ProductReviewId, out var isLike))
+                {
+                    review.CurrentUserReaction = isLike;
+                }
+            }
+        }
+        
     }
 }

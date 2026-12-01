@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Application.DTOs.Common;
 using Application.DTOs.Review;
 using Application.Interfaces.Review;
@@ -12,7 +13,6 @@ public class AdminReviewsController : BaseController
 {
     private readonly IReviewService _reviewService;
 
-    
     public AdminReviewsController(IReviewService reviewService)
     {
         _reviewService = reviewService;
@@ -21,29 +21,27 @@ public class AdminReviewsController : BaseController
     [HttpGet]
     public async Task<ActionResult<PagedResult<ReviewDto>>> GetAll([FromQuery] PaginationRequest request, CancellationToken cancellationToken)
     {
-        var reviews = await _reviewService.GetAllAsync(request, cancellationToken);
+        var reviews = await _reviewService.GetAllAsync(request, GetUserId(), cancellationToken);
 
         return Ok(reviews);
     }
-    
+
     [HttpGet("approved")]
     public async Task<ActionResult<PagedResult<ReviewDto>>> GetAllApproved([FromQuery] PaginationRequest request, CancellationToken cancellationToken)
     {
-        var reviews = await _reviewService.GetAllApprovedAsync(request, cancellationToken);
+        var reviews = await _reviewService.GetAllApprovedAsync(request, GetUserId(), cancellationToken);
 
         return Ok(reviews);
     }
-    
+
     [HttpGet("pending")]
-    public async Task<ActionResult<PagedResult<ReviewDto>>> GetAllPending([FromQuery] PaginationRequest request,CancellationToken cancellationToken)
+    public async Task<ActionResult<PagedResult<ReviewDto>>> GetAllPending([FromQuery] PaginationRequest request, CancellationToken cancellationToken)
     {
-        var reviews = await _reviewService.GetAllPendingAsync(
-            request,
-            cancellationToken);
+        var reviews = await _reviewService.GetAllPendingAsync(request, cancellationToken);
 
         return Ok(reviews);
     }
-    
+
     [HttpGet("rejected")]
     public async Task<ActionResult<PagedResult<ReviewDto>>> GetAllRejected([FromQuery] PaginationRequest request, CancellationToken cancellationToken)
     {
@@ -79,7 +77,7 @@ public class AdminReviewsController : BaseController
             _ => BadRequest()
         };
     }
-    
+
     [HttpDelete("{reviewId:int}")]
     public async Task<IActionResult> Delete(int reviewId)
     {
@@ -92,4 +90,7 @@ public class AdminReviewsController : BaseController
             _ => BadRequest()
         };
     }
+    
+    private int GetUserId() =>
+        int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 }
