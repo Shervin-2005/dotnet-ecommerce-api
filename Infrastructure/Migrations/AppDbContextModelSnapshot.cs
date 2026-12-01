@@ -971,6 +971,38 @@ namespace Infrastructure.Migrations
                     b.ToTable("RefreshToken");
                 });
 
+            modelBuilder.Entity("Domain.Entities.ReviewReaction", b =>
+                {
+                    b.Property<int>("ReviewReactionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ReviewReactionId"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsLike")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("ProductReviewId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ReviewReactionId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("ProductReviewId", "IsLike");
+
+                    b.HasIndex("ProductReviewId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("ReviewReactions");
+                });
+
             modelBuilder.Entity("Domain.Entities.ReviewReport", b =>
                 {
                     b.Property<int>("ReviewReportId")
@@ -1530,6 +1562,25 @@ namespace Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Domain.Entities.ReviewReaction", b =>
+                {
+                    b.HasOne("Domain.Entities.ProductReview", "ProductReview")
+                        .WithMany("Reactions")
+                        .HasForeignKey("ProductReviewId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.User", "User")
+                        .WithMany("ReviewReactions")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ProductReview");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Domain.Entities.ReviewReport", b =>
                 {
                     b.HasOne("Domain.Entities.ProductReview", "ProductReview")
@@ -1695,6 +1746,8 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Domain.Entities.ProductReview", b =>
                 {
+                    b.Navigation("Reactions");
+
                     b.Navigation("Reports");
                 });
 
@@ -1706,6 +1759,8 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Domain.Entities.User", b =>
                 {
                     b.Navigation("RefreshTokens");
+
+                    b.Navigation("ReviewReactions");
                 });
 #pragma warning restore 612, 618
         }
