@@ -1,6 +1,7 @@
 using Application.Interfaces.Menu;
 using Domain.Entities.Menu;
 using Infrastructure.Data;
+using Infrastructure.Repositories.Common;
 using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Repositories.Menu;

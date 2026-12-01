@@ -76,7 +76,7 @@ namespace Application.Mappings
             CreateMap<UpdateUserAddressDto, UserAddress>();
             
             // Review
-            CreateMap<ProductReview, ReviewDto>()
+            CreateMap<Review, ReviewDto>()
                 .ForMember(
                     dest => dest.ReviewerName,
                     opt => opt.MapFrom(src =>

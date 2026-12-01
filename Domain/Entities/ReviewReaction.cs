@@ -8,6 +8,6 @@ public class ReviewReaction
     public bool IsLike { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-    public ProductReview ProductReview { get; set; } = null!;
+    public Review Review { get; set; } = null!;
     public User User { get; set; } = null!;
 }

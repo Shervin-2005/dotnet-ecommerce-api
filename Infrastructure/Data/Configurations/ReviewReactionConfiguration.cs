@@ -16,7 +16,7 @@ public class ReviewReactionConfiguration : IEntityTypeConfiguration<ReviewReacti
         builder.Property(r => r.CreatedAt)
             .IsRequired();
 
-        builder.HasOne(r => r.ProductReview)
+        builder.HasOne(r => r.Review)
             .WithMany(r => r.Reactions)
             .HasForeignKey(r => r.ProductReviewId)
             .OnDelete(DeleteBehavior.Cascade);

@@ -5,18 +5,18 @@ using Domain.Enums;
 
 namespace Application.Interfaces.Review
 {
-    public interface IReviewRepository : IGenericRepository<ProductReview>
+    public interface IReviewRepository : IGenericRepository<Domain.Entities.Review>
     {
-        Task<PagedResult<ProductReview>> GetAllPagedAsync(PaginationRequest request, CancellationToken cancellationToken = default);
+        Task<PagedResult<Domain.Entities.Review>> GetAllPagedAsync(PaginationRequest request, CancellationToken cancellationToken = default);
       
-        Task<PagedResult<ProductReview>> GetByStatusPagedAsync(ReviewStatus status, PaginationRequest request, CancellationToken cancellationToken = default);
+        Task<PagedResult<Domain.Entities.Review>> GetByStatusPagedAsync(ReviewStatus status, PaginationRequest request, CancellationToken cancellationToken = default);
 
-        Task<ProductReview?> GetByProductAndUserAsync(int productId, int userId);
+        Task<Domain.Entities.Review?> GetByProductAndUserAsync(int productId, int userId);
         
-        Task<List<ProductReview>> GetByProductAsync(int productId);
+        Task<List<Domain.Entities.Review>> GetByProductAsync(int productId);
         
         Task<Dictionary<int, (double AverageRating, int Count)>> GetRatingSummariesAsync(IEnumerable<int> productIds);
 
-        Task<ProductReview?> GetByIdWithUserAsync(int reviewId);
+        Task<Domain.Entities.Review?> GetByIdWithUserAsync(int reviewId);
     }
 }

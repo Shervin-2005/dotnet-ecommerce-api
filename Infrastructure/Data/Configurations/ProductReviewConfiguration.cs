@@ -4,9 +4,9 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Infrastructure.Data.Configurations
 {
-    public class ProductReviewConfiguration : IEntityTypeConfiguration<ProductReview>
+    public class ProductReviewConfiguration : IEntityTypeConfiguration<Review>
     {
-        public void Configure(EntityTypeBuilder<ProductReview> builder)
+        public void Configure(EntityTypeBuilder<Review> builder)
         {
             builder.HasKey(r => r.ProductReviewId);
  

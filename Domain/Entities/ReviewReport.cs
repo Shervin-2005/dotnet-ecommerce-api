@@ -15,6 +15,6 @@ public class ReviewReport
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? ResolvedAt { get; set; }
     
-    public ProductReview? ProductReview { get; set; }
+    public Review? ProductReview { get; set; }
     public User ReporterUser { get; set; } = null!;
 }

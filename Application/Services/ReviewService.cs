@@ -82,7 +82,7 @@ namespace Application.Services
             if (existing is not null)
                 throw new ConflictException("You have already reviewed this product.");
 
-            var review = new ProductReview
+            var review = new Review
             {
                 ProductId = productId,
                 UserId = userId,
@@ -137,7 +137,7 @@ namespace Application.Services
             return await DeleteReviewAsync(review);
         }
 
-        private async Task<ReviewActionResult> DeleteReviewAsync(ProductReview review)
+        private async Task<ReviewActionResult> DeleteReviewAsync(Review review)
         {
             _unitOfWork.Reviews.Delete(review);
 
