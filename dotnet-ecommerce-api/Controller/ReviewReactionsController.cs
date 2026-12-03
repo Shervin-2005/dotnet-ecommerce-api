@@ -43,13 +43,13 @@ public class ReviewReactionsController : BaseController
     private int GetUserId() =>
         int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
     
-    private IActionResult HandleReactionResult(ReviewReactionResult result)
+    private IActionResult HandleReactionResult(ReactionResult result)
     {
         return result switch
         {
-            ReviewReactionResult.Success => NoContent(),
-            ReviewReactionResult.NotFound => NotFound(),
-            ReviewReactionResult.Conflict => Conflict(),
+            ReactionResult.Success => NoContent(),
+            ReactionResult.NotFound => NotFound(),
+            ReactionResult.Conflict => Conflict(),
             _ => BadRequest()
         };
     }

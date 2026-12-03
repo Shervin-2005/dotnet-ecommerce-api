@@ -4,9 +4,9 @@ namespace Application.Interfaces.ReviewReaction;
 
 public interface IReviewReactionService
 {
-    Task<ReviewReactionResult> LikeAsync(int reviewId, int userId);
+    Task<ReactionResult> LikeAsync(int reviewId, int userId);
 
-    Task<ReviewReactionResult> DislikeAsync(int reviewId, int userId);
+    Task<ReactionResult> DislikeAsync(int reviewId, int userId);
 
-    Task<ReviewReactionResult> RemoveReactionAsync(int reviewId, int userId);
+    Task<ReactionResult> RemoveReactionAsync(int reviewId, int userId);
 }

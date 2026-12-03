@@ -14,41 +14,41 @@ public class ReviewReactionService : IReviewReactionService
         _unitOfWork = unitOfWork;
     }
 
-    public Task<ReviewReactionResult> LikeAsync(int reviewId, int userId)
+    public Task<ReactionResult> LikeAsync(int reviewId, int userId)
     {
         return SetReactionAsync(reviewId, userId, true);
     }
 
-    public Task<ReviewReactionResult> DislikeAsync(int reviewId, int userId)
+    public Task<ReactionResult> DislikeAsync(int reviewId, int userId)
     {
         return SetReactionAsync(reviewId, userId, false);
     }
 
-    public async Task<ReviewReactionResult> RemoveReactionAsync(int reviewId, int userId)
+    public async Task<ReactionResult> RemoveReactionAsync(int reviewId, int userId)
     {
         var review = await _unitOfWork.Reviews.GetByIdAsync(reviewId);
 
         if (review is null || review.Status != ReviewStatus.Approved)
-            return ReviewReactionResult.NotFound;
+            return ReactionResult.NotFound;
 
         var reaction = await _unitOfWork.ReviewReactions.GetByReviewAndUserAsync(reviewId, userId);
 
         if (reaction is null)
-            return ReviewReactionResult.Conflict;
+            return ReactionResult.Conflict;
 
         _unitOfWork.ReviewReactions.Delete(reaction);
 
         await _unitOfWork.SaveChangesAsync();
 
-        return ReviewReactionResult.Success;
+        return ReactionResult.Success;
     }
 
-    private async Task<ReviewReactionResult> SetReactionAsync(int reviewId, int userId, bool isLike)
+    private async Task<ReactionResult> SetReactionAsync(int reviewId, int userId, bool isLike)
     {
         var review = await _unitOfWork.Reviews.GetByIdAsync(reviewId);
 
         if (review is null || review.Status != ReviewStatus.Approved)
-            return ReviewReactionResult.NotFound;
+            return ReactionResult.NotFound;
 
         var reaction = await _unitOfWork.ReviewReactions.GetByReviewAndUserAsync(reviewId, userId);
 
@@ -77,6 +77,6 @@ public class ReviewReactionService : IReviewReactionService
 
         await _unitOfWork.SaveChangesAsync();
 
-        return ReviewReactionResult.Success;
+        return ReactionResult.Success;
     }
 }
