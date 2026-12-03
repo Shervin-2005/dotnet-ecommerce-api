@@ -9,6 +9,7 @@ using Application.DTOs.Brand;
 using Application.DTOs.FlashSale;
 using Application.DTOs.Menu;
 using Application.DTOs.OfferCode;
+using Application.DTOs.ProductQuestionAndAnswer;
 using Application.DTOs.ReviewReport;
 using AutoMapper;
 using Domain.Entities;
@@ -156,6 +157,32 @@ namespace Application.Mappings
             CreateMap<CreateMenuItemDto, MenuItem>();
             CreateMap<MenuItem, MenuItemDto>();
             CreateMap<UpdateMenuItemDto, MenuItem>();
+            
+            //Product Question and Answer
+            CreateMap<ProductQuestion, ProductQuestionDto>()
+                .ForMember(
+                    dest => dest.FirstName,
+                    opt => opt.MapFrom(src => src.User.FirstName))
+                .ForMember(
+                    dest => dest.LastName,
+                    opt => opt.MapFrom(src => src.User.LastName))
+                .ForMember(
+                    dest => dest.AnswerCount,
+                    opt => opt.MapFrom(src => src.Answers.Count))
+                .ForMember(
+                    dest => dest.Status,
+                    opt => opt.MapFrom(src => src.Status.ToString()));
+
+            CreateMap<ProductQuestionAnswer, ProductQuestionAnswerDto>()
+                .ForMember(
+                    dest => dest.FirstName,
+                    opt => opt.MapFrom(src => src.User.FirstName))
+                .ForMember(
+                    dest => dest.LastName,
+                    opt => opt.MapFrom(src => src.User.LastName))
+                .ForMember(
+                dest => dest.Status,
+                opt => opt.MapFrom(src => src.Status.ToString()));
         }
     }
 }
