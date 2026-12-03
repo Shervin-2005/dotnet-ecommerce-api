@@ -2,6 +2,7 @@ using Application.Interfaces;
 using Application.Interfaces.Common;
 using Infrastructure.Data;
 using Infrastructure.Repositories;
+using Infrastructure.Repositories.Common;
 using Microsoft.EntityFrameworkCore;
 
 namespace dotnet_ecommerce_api.Extensions;
