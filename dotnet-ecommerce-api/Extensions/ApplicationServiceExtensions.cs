@@ -7,6 +7,8 @@ using Application.Interfaces.OfferCode;
 using Application.Interfaces.Order;
 using Application.Interfaces.Payment;
 using Application.Interfaces.Product;
+using Application.Interfaces.ProductQuestionAndAnswer;
+using Application.Interfaces.ProductQuestionAndAnswerReaction;
 using Application.Interfaces.Review;
 using Application.Interfaces.ReviewReaction;
 using Application.Interfaces.ReviewReport;
@@ -45,6 +47,11 @@ public static class ApplicationServiceExtensions
         services.AddScoped<ISupportChatCleanupJob, SupportChatCleanupJob>();
         services.AddScoped<IFlashSaleService,  FlashSaleService>();
         services.AddScoped<IMenuService, MenuService>();
+        services.AddScoped<IProductQuestionAnswerService,  ProductQuestionAnswerService>();
+        services.AddScoped<IProductQuestionService,  ProductQuestionService>();
+        services.AddScoped<IProductQuestionAnswerReactionService,  ProductQuestionAnswerReactionService>();
+        services.AddScoped<IProductQuestionReactionService,    ProductQuestionReactionService>();
+
         
         services.AddOptions<DefaultImagesOptions>().BindConfiguration("DefaultImages")
             .Validate(options => Uri.TryCreate(
