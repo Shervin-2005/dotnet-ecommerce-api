@@ -7,7 +7,7 @@ public class ReviewReportDto
     public int ReviewReportId { get; set; }
     public int? ProductReviewId { get; set; }
     public int ReporterUserId { get; set; }
-    public string ReporterName { get; set; } = null!;
+    public string? ReporterName { get; set; }
     public ReviewReportReason Reason { get; set; }
     public string? Description { get; set; }
     public ReviewReportStatus Status { get; set; }
