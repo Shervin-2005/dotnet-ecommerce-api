@@ -8,6 +8,8 @@ using Application.Interfaces.OfferCode;
 using Application.Interfaces.Order;
 using Application.Interfaces.Payment;
 using Application.Interfaces.Product;
+using Application.Interfaces.ProductQuestionAndAnswer;
+using Application.Interfaces.ProductQuestionAndAnswerReaction;
 using Application.Interfaces.Review;
 using Application.Interfaces.ReviewReaction;
 using Application.Interfaces.ReviewReport;
@@ -23,11 +25,13 @@ using Infrastructure.Repositories.OfferCode;
 using Infrastructure.Repositories.Order;
 using Infrastructure.Repositories.Payment;
 using Infrastructure.Repositories.Product;
+using Infrastructure.Repositories.ProductQuestionAndAnswer;
+using Infrastructure.Repositories.ProductQuestionAndAnswerReaction;
 using Infrastructure.Repositories.Review;
 using Infrastructure.Repositories.SupportChat;
 using Infrastructure.Repositories.UserAndAuth;
 
-namespace Infrastructure.Repositories
+namespace Infrastructure.Repositories.Common
 {
     public class UnitOfWork : IUnitOfWork
     {
@@ -59,6 +63,10 @@ namespace Infrastructure.Repositories
         private IFlashSaleRepository? _flashSales;
         private IMenuRepository? _menus;
         private IMenuItemRepository? _menuItems;
+        private IProductQuestionRepository? _productQuestions;
+        private IProductQuestionAnswerRepository? _productQuestionAnswers;
+        private IProductQuestionReactionRepository? _productQuestionReactions;
+        private IProductQuestionAnswerReactionRepository? _productQuestionAnswerReactions;
         
         public UnitOfWork(AppDbContext context)
         {
@@ -92,6 +100,10 @@ namespace Infrastructure.Repositories
         public IFlashSaleRepository FlashSales => _flashSales ??= new FlashSaleRepository(_context);
         public IMenuRepository Menus => _menus ??= new MenuRepository(_context);
         public IMenuItemRepository MenuItems => _menuItems ??= new MenuItemRepository(_context);
+        public IProductQuestionRepository ProductQuestions => _productQuestions ??= new ProductQuestionRepository(_context);
+        public IProductQuestionAnswerRepository ProductQuestionAnswers => _productQuestionAnswers ??= new ProductQuestionAnswerRepository(_context);
+        public IProductQuestionReactionRepository ProductQuestionReactions => _productQuestionReactions ??= new ProductQuestionReactionRepository(_context);
+        public IProductQuestionAnswerReactionRepository ProductQuestionAnswerReactions => _productQuestionAnswerReactions ??= new ProductQuestionAnswerReactionRepository(_context);
         public async Task<int> SaveChangesAsync() => await _context.SaveChangesAsync();
         public void Dispose() => _context.Dispose();
     }

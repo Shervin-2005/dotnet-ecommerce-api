@@ -7,6 +7,8 @@ using Application.Interfaces.OfferCode;
 using Application.Interfaces.Order;
 using Application.Interfaces.Payment;
 using Application.Interfaces.Product;
+using Application.Interfaces.ProductQuestionAndAnswer;
+using Application.Interfaces.ProductQuestionAndAnswerReaction;
 using Application.Interfaces.Review;
 using Application.Interfaces.ReviewReaction;
 using Application.Interfaces.ReviewReport;
@@ -44,6 +46,10 @@ namespace Application.Interfaces.Common
         IFlashSaleRepository FlashSales { get; }
         IMenuRepository Menus { get; }
         IMenuItemRepository MenuItems { get; }
+        IProductQuestionRepository ProductQuestions { get; }
+        IProductQuestionAnswerRepository ProductQuestionAnswers { get; }
+        IProductQuestionReactionRepository  ProductQuestionReactions { get; }
+        IProductQuestionAnswerReactionRepository ProductQuestionAnswerReactions { get; }
         Task<int> SaveChangesAsync();
     }
 }
