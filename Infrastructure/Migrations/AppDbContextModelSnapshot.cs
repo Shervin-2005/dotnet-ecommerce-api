@@ -780,18 +780,13 @@ namespace Infrastructure.Migrations
                     b.ToTable("ProductImage");
                 });
 
-            modelBuilder.Entity("Domain.Entities.ProductReview", b =>
+            modelBuilder.Entity("Domain.Entities.ProductQuestion", b =>
                 {
-                    b.Property<int>("ProductReviewId")
+                    b.Property<int>("ProductQuestionId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ProductReviewId"));
-
-                    b.Property<string>("Comment")
-                        .IsRequired()
-                        .HasMaxLength(2000)
-                        .HasColumnType("character varying(2000)");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ProductQuestionId"));
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -799,29 +794,140 @@ namespace Infrastructure.Migrations
                     b.Property<int>("ProductId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("Rating")
+                    b.Property<int?>("ProductId1")
                         .HasColumnType("integer");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
+                    b.Property<string>("Question")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
 
-                    b.Property<DateTime>("UpdatedAt")
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("UserId")
                         .HasColumnType("integer");
 
-                    b.HasKey("ProductReviewId");
+                    b.HasKey("ProductQuestionId");
+
+                    b.HasIndex("ProductId1");
 
                     b.HasIndex("UserId");
 
-                    b.HasIndex("ProductId", "UserId")
+                    b.HasIndex("ProductId", "Status", "CreatedAt");
+
+                    b.ToTable("ProductQuestion");
+                });
+
+            modelBuilder.Entity("Domain.Entities.ProductQuestionAnswer", b =>
+                {
+                    b.Property<int>("ProductQuestionAnswerId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ProductQuestionAnswerId"));
+
+                    b.Property<string>("Answer")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsOfficial")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("ProductQuestionId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ProductQuestionAnswerId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("ProductQuestionId", "CreatedAt");
+
+                    b.HasIndex("ProductQuestionId", "Status", "CreatedAt");
+
+                    b.ToTable("ProductQuestionAnswer");
+                });
+
+            modelBuilder.Entity("Domain.Entities.ProductQuestionAnswerReaction", b =>
+                {
+                    b.Property<int>("ProductQuestionAnswerReactionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ProductQuestionAnswerReactionId"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsLike")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("ProductQuestionAnswerId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ProductQuestionAnswerReactionId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("ProductQuestionAnswerId", "IsLike");
+
+                    b.HasIndex("ProductQuestionAnswerId", "UserId")
                         .IsUnique();
 
-                    b.ToTable("ProductReview", t =>
-                        {
-                            t.HasCheckConstraint("CK_ProductReview_Rating_Range", "\"Rating\" >= 1 AND \"Rating\" <= 5");
-                        });
+                    b.ToTable("ProductQuestionAnswerReactions");
+                });
+
+            modelBuilder.Entity("Domain.Entities.ProductQuestionReaction", b =>
+                {
+                    b.Property<int>("ProductQuestionReactionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ProductQuestionReactionId"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsLike")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("ProductQuestionId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ProductQuestionReactionId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("ProductQuestionId", "IsLike");
+
+                    b.HasIndex("ProductQuestionId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("ProductQuestionReactions");
                 });
 
             modelBuilder.Entity("Domain.Entities.ProductSpecification", b =>
@@ -969,6 +1075,50 @@ namespace Infrastructure.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("RefreshToken");
+                });
+
+            modelBuilder.Entity("Domain.Entities.Review", b =>
+                {
+                    b.Property<int>("ProductReviewId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ProductReviewId"));
+
+                    b.Property<string>("Comment")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ProductReviewId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("ProductId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("Review", t =>
+                        {
+                            t.HasCheckConstraint("CK_ProductReview_Rating_Range", "\"Rating\" >= 1 AND \"Rating\" <= 5");
+                        });
                 });
 
             modelBuilder.Entity("Domain.Entities.ReviewReaction", b =>
@@ -1510,11 +1660,34 @@ namespace Infrastructure.Migrations
                     b.Navigation("Product");
                 });
 
-            modelBuilder.Entity("Domain.Entities.ProductReview", b =>
+            modelBuilder.Entity("Domain.Entities.ProductQuestion", b =>
                 {
                     b.HasOne("Domain.Entities.Product", "Product")
-                        .WithMany("Reviews")
+                        .WithMany()
                         .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.Product", null)
+                        .WithMany("Questions")
+                        .HasForeignKey("ProductId1");
+
+                    b.HasOne("Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Domain.Entities.ProductQuestionAnswer", b =>
+                {
+                    b.HasOne("Domain.Entities.ProductQuestion", "ProductQuestion")
+                        .WithMany("Answers")
+                        .HasForeignKey("ProductQuestionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -1524,7 +1697,45 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("Product");
+                    b.Navigation("ProductQuestion");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Domain.Entities.ProductQuestionAnswerReaction", b =>
+                {
+                    b.HasOne("Domain.Entities.ProductQuestionAnswer", "ProductQuestionAnswer")
+                        .WithMany("Reactions")
+                        .HasForeignKey("ProductQuestionAnswerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ProductQuestionAnswer");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Domain.Entities.ProductQuestionReaction", b =>
+                {
+                    b.HasOne("Domain.Entities.ProductQuestion", "ProductQuestion")
+                        .WithMany("Reactions")
+                        .HasForeignKey("ProductQuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ProductQuestion");
 
                     b.Navigation("User");
                 });
@@ -1562,9 +1773,28 @@ namespace Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Domain.Entities.Review", b =>
+                {
+                    b.HasOne("Domain.Entities.Product", "Product")
+                        .WithMany("Reviews")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Domain.Entities.ReviewReaction", b =>
                 {
-                    b.HasOne("Domain.Entities.ProductReview", "ProductReview")
+                    b.HasOne("Domain.Entities.Review", "Review")
                         .WithMany("Reactions")
                         .HasForeignKey("ProductReviewId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1576,14 +1806,14 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("ProductReview");
+                    b.Navigation("Review");
 
                     b.Navigation("User");
                 });
 
             modelBuilder.Entity("Domain.Entities.ReviewReport", b =>
                 {
-                    b.HasOne("Domain.Entities.ProductReview", "ProductReview")
+                    b.HasOne("Domain.Entities.Review", "ProductReview")
                         .WithMany("Reports")
                         .HasForeignKey("ProductReviewId")
                         .OnDelete(DeleteBehavior.SetNull);
@@ -1732,6 +1962,8 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("Images");
 
+                    b.Navigation("Questions");
+
                     b.Navigation("Reviews");
 
                     b.Navigation("Specifications");
@@ -1744,7 +1976,19 @@ namespace Infrastructure.Migrations
                     b.Navigation("Values");
                 });
 
-            modelBuilder.Entity("Domain.Entities.ProductReview", b =>
+            modelBuilder.Entity("Domain.Entities.ProductQuestion", b =>
+                {
+                    b.Navigation("Answers");
+
+                    b.Navigation("Reactions");
+                });
+
+            modelBuilder.Entity("Domain.Entities.ProductQuestionAnswer", b =>
+                {
+                    b.Navigation("Reactions");
+                });
+
+            modelBuilder.Entity("Domain.Entities.Review", b =>
                 {
                     b.Navigation("Reactions");
 
