@@ -1,8 +1,9 @@
 namespace Domain.Enums;
 
-public enum ReviewReactionResult
+public enum ProductQuestionAndAnswerActionResult
 {
     Success,
     NotFound,
+    Forbidden,
     Conflict
 }
