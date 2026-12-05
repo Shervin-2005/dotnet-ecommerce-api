@@ -32,6 +32,7 @@ namespace Infrastructure.Data
         public DbSet<ReviewReaction> ReviewReactions { get; set; }
         public DbSet<ProductQuestionReaction> ProductQuestionReactions => Set<ProductQuestionReaction>();
         public DbSet<ProductQuestionAnswerReaction> ProductQuestionAnswerReactions => Set<ProductQuestionAnswerReaction>();
+        public DbSet<FavoriteProduct> FavoriteProducts => Set<FavoriteProduct>();
         
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
