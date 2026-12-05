@@ -1,6 +1,7 @@
 using Application.Interfaces.Brand;
 using Application.Interfaces.Cart;
 using Application.Interfaces.Category;
+using Application.Interfaces.FavoriteProduct;
 using Application.Interfaces.FlashSale;
 using Application.Interfaces.Menu;
 using Application.Interfaces.OfferCode;
@@ -49,9 +50,9 @@ public static class ApplicationServiceExtensions
         services.AddScoped<IMenuService, MenuService>();
         services.AddScoped<IProductQuestionAnswerService,  ProductQuestionAnswerService>();
         services.AddScoped<IProductQuestionService,  ProductQuestionService>();
-        services.AddScoped<IProductQuestionAnswerReactionService,  ProductQuestionAnswerReactionService>();
-        services.AddScoped<IProductQuestionReactionService,    ProductQuestionReactionService>();
-
+        services.AddScoped<IProductQuestionAnswerReactionService, ProductQuestionAnswerReactionService>();
+        services.AddScoped<IProductQuestionReactionService, ProductQuestionReactionService>();
+        services.AddScoped<IFavoriteProductService, FavoriteProductService>();
         
         services.AddOptions<DefaultImagesOptions>().BindConfiguration("DefaultImages")
             .Validate(options => Uri.TryCreate(
