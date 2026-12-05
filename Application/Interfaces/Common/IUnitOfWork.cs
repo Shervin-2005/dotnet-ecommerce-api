@@ -1,6 +1,7 @@
 ﻿using Application.Interfaces.Brand;
 using Application.Interfaces.Cart;
 using Application.Interfaces.Category;
+using Application.Interfaces.FavoriteProduct;
 using Application.Interfaces.FlashSale;
 using Application.Interfaces.Menu;
 using Application.Interfaces.OfferCode;
@@ -50,6 +51,7 @@ namespace Application.Interfaces.Common
         IProductQuestionAnswerRepository ProductQuestionAnswers { get; }
         IProductQuestionReactionRepository  ProductQuestionReactions { get; }
         IProductQuestionAnswerReactionRepository ProductQuestionAnswerReactions { get; }
+        IFavoriteProductRepository FavoriteProducts { get; }
         Task<int> SaveChangesAsync();
     }
 }

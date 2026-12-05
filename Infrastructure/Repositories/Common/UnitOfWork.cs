@@ -2,6 +2,7 @@
 using Application.Interfaces.Cart;
 using Application.Interfaces.Category;
 using Application.Interfaces.Common;
+using Application.Interfaces.FavoriteProduct;
 using Application.Interfaces.FlashSale;
 using Application.Interfaces.Menu;
 using Application.Interfaces.OfferCode;
@@ -19,6 +20,7 @@ using Infrastructure.Data;
 using Infrastructure.Repositories.Brand;
 using Infrastructure.Repositories.Cart;
 using Infrastructure.Repositories.Category;
+using Infrastructure.Repositories.FavoriteProduct;
 using Infrastructure.Repositories.FlashSale;
 using Infrastructure.Repositories.Menu;
 using Infrastructure.Repositories.OfferCode;
@@ -67,6 +69,8 @@ namespace Infrastructure.Repositories.Common
         private IProductQuestionAnswerRepository? _productQuestionAnswers;
         private IProductQuestionReactionRepository? _productQuestionReactions;
         private IProductQuestionAnswerReactionRepository? _productQuestionAnswerReactions;
+        private IFavoriteProductRepository? _favoriteProducts;
+        
         
         public UnitOfWork(AppDbContext context)
         {
@@ -104,6 +108,7 @@ namespace Infrastructure.Repositories.Common
         public IProductQuestionAnswerRepository ProductQuestionAnswers => _productQuestionAnswers ??= new ProductQuestionAnswerRepository(_context);
         public IProductQuestionReactionRepository ProductQuestionReactions => _productQuestionReactions ??= new ProductQuestionReactionRepository(_context);
         public IProductQuestionAnswerReactionRepository ProductQuestionAnswerReactions => _productQuestionAnswerReactions ??= new ProductQuestionAnswerReactionRepository(_context);
+        public IFavoriteProductRepository FavoriteProducts => _favoriteProducts ??= new FavoriteProductRepository( _context );
         public async Task<int> SaveChangesAsync() => await _context.SaveChangesAsync();
         public void Dispose() => _context.Dispose();
     }
