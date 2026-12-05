@@ -6,6 +6,7 @@ using Application.DTOs.Review;
 using Application.DTOs.Payment;
 using Application.DTOs.UserAndAuth;
 using Application.DTOs.Brand;
+using Application.DTOs.FavoriteProduct;
 using Application.DTOs.FlashSale;
 using Application.DTOs.Menu;
 using Application.DTOs.OfferCode;
@@ -183,6 +184,9 @@ namespace Application.Mappings
                 .ForMember(
                 dest => dest.Status,
                 opt => opt.MapFrom(src => src.Status.ToString()));
+            
+            //FavoriteProduct
+            CreateMap<FavoriteProduct, FavoriteProductDto>();
         }
     }
 }
