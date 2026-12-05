@@ -15,6 +15,8 @@ namespace Application.Interfaces.UserAndAuth
         Task RequestAddPasswordOtpAsync(int userId);
         Task<AddPasswordResult> VerifyAddPasswordAsync(int userId, string otpCode, string newPassword);
         Task<ChangePasswordResult> ChangePasswordAsync(int userId, string currentPassword, string newPassword);
+        Task RequestForgotPasswordOtpAsync(RequestOtpDto dto);
+        Task<bool> ResetPasswordAsync(ResetPasswordDto dto);
         Task<AuthResponseDto?> RefreshTokenAsync(RefreshTokenDto dto);
         Task<AuthResponseDto> ReissueTokensAsync(int userId);
         Task LogoutAsync(RefreshTokenDto dto);

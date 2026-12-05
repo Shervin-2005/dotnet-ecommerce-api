@@ -169,6 +169,34 @@ namespace dotnet_ecommerce_api.Controller
                 _ => BadRequest("Unable to change password.")
             };
         }
+        
+        [HttpPost("forgot-password/request-otp")]
+        [AllowAnonymous]
+        public async Task<IActionResult> RequestForgotPasswordOtp([FromBody] RequestOtpDto dto)
+        {
+            await _authService.RequestForgotPasswordOtpAsync(dto);
+
+            return Ok(new
+            {
+                message = "A verification code has been sent."
+            });
+        }
+
+        [HttpPost("forgot-password/reset")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordDto dto)
+        {
+            var result = await _authService.ResetPasswordAsync(dto);
+
+            if (!result)
+                return BadRequest(new
+                {
+                    message = "Invalid phone number or verification code."
+                });
+
+            return NoContent();
+        }
+        
         [HttpPost("refresh")]
         public async Task<IActionResult> Refresh()
         {

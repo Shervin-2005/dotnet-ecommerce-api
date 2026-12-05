@@ -199,6 +199,41 @@ namespace Application.Services
 
             return ChangePasswordResult.Success;
         }
+
+        public async Task RequestForgotPasswordOtpAsync(RequestOtpDto dto)
+        {
+            var user = await _unitOfWork.Users.GetByPhoneNumberAsync(dto.PhoneNumber);
+
+            if (user is null || user.IsDeleted || string.IsNullOrEmpty(user.PasswordHash))
+                throw new BadRequestException("Unable to process password reset request.");
+
+            await _otpService.IssueOtpAsync(dto.PhoneNumber, OtpPurpose.ForgotPassword);
+        }
+
+        public async Task<bool> ResetPasswordAsync(ResetPasswordDto dto)
+        {
+            var user = await _unitOfWork.Users.GetByPhoneNumberAsync(dto.PhoneNumber);
+
+            if (user is null || user.IsDeleted)
+                return false;
+
+            var isOtpValid = await _otpService.ConsumeOtpAsync(dto.PhoneNumber, dto.Otp);
+
+            if (!isOtpValid)
+                return false;
+
+            user.PasswordHash = _passwordHasher.Hash(dto.NewPassword);
+            user.UpdatedAt = DateTime.UtcNow;
+
+            _unitOfWork.Users.Update(user);
+
+            await _unitOfWork.RefreshTokens.RevokeAllForUserAsync(user.UserId);
+
+            await _unitOfWork.SaveChangesAsync();
+
+            return true;
+        }
+
         public async Task<AuthResponseDto?> RefreshTokenAsync(RefreshTokenDto dto)
         {
             var tokenHash = Hash(dto.RefreshToken);

@@ -5,6 +5,7 @@
         Registration,
         Login,
         ChangePhoneNumber,
-        AddPassword
+        AddPassword,
+        ForgotPassword
     }
 }
