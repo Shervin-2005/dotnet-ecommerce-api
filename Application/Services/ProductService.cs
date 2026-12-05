@@ -131,8 +131,14 @@ namespace Application.Services
         {
             var product = await _unitOfWork.Products.GetWithDetailsAsync(id);
             if (product is null) return null;
-
+            
+            var incremented = await _unitOfWork.Products.IncrementViewCountAsync(id);
+            
+            if (!incremented)
+                return null;
+            
             var dto = _mapper.Map<ProductDto>(product);
+            dto.ViewCount++;
 
             var summaries = await _unitOfWork.Reviews.GetRatingSummariesAsync(new[] { id });
             if (summaries.TryGetValue(id, out var summary))

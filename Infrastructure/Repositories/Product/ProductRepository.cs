@@ -348,7 +348,8 @@ namespace Infrastructure.Repositories.Product
     return products
         .OrderBy(p => positions[p.ProductId])
         .ToList();
-}
+    
+        }
         private static string EscapeLikePattern(string value) 
         { 
             return value
@@ -356,5 +357,17 @@ namespace Infrastructure.Repositories.Product
                 .Replace("%", "\\%")
                 .Replace("_", "\\_"); 
         } 
+        public async Task<bool> IncrementViewCountAsync(int productId)
+        {
+            var affectedRows = await _context.Products
+                .Where(p => p.ProductId == productId)
+                .ExecuteUpdateAsync(setters =>
+                    setters.SetProperty(
+                        p => p.ViewCount,
+                        p => p.ViewCount + 1));
+
+            return affectedRows > 0;
+        }
     } 
+    
 }

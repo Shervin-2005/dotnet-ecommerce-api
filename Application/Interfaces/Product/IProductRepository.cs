@@ -12,5 +12,6 @@ namespace Application.Interfaces.Product
         Task<Domain.Entities.Product?> GetByIdWithVariantsAsync(int productId, CancellationToken cancellationToken = default);
         Task<PagedResult<Domain.Entities.Product>> SearchAsync(ProductSearchRequest request, CancellationToken cancellationToken = default);
         Task<IReadOnlyList<Domain.Entities.Product>> GetSimilarProductsAsync(int productId, int count = 8, CancellationToken cancellationToken = default);
+        Task<bool> IncrementViewCountAsync(int productId);
     }
 }

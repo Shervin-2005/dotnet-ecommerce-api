@@ -12,6 +12,7 @@
         public int StockQuantity { get; set; }
         public int SoldQuantity { get; set; }
         public Guid ImageFolderId { get; set; }
+        public long ViewCount { get; set; } = 0;
 
         public int CategoryId { get; set; }
         public int BrandId { get; set; }

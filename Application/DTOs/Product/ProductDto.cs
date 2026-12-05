@@ -17,6 +17,7 @@
         public string? BrandName { get; set; }
         public double AverageRating { get; set; }
         public int ReviewCount { get; set; }
+        public long ViewCount { get; set; }
         
         public List<ProductImageDto> Images { get; set; } = null!;
         public List<ProductSpecificationDto> Specifications { get; set; } = new();
