@@ -1,0 +1,74 @@
+using Application.DTOs.SearchTerm;
+using Application.Interfaces.Common;
+using Application.Interfaces.SearchTerm;
+using Domain.Exceptions;
+
+namespace Application.Services;
+
+public class UserSearchService : IUserSearchService
+{
+    private readonly IUnitOfWork _unitOfWork;
+
+    public UserSearchService(IUnitOfWork unitOfWork)
+    {
+        _unitOfWork = unitOfWork;
+    }
+
+    public async Task RecordSearchAsync(
+        int userId,
+        string term,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(term))
+            return;
+
+        var normalizedTerm = NormalizeTerm(term);
+
+        if (normalizedTerm.Length < 2 || normalizedTerm.Length > 100)
+            return;
+
+        await _unitOfWork.UserSearches.RecordSearchAsync(
+            userId,
+            term.Trim(),
+            normalizedTerm,
+            cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<UserSearchDto>> GetRecentSearchesAsync(
+        int userId,
+        int count = 10,
+        CancellationToken cancellationToken = default)
+    {
+        if (count < 1)
+            throw new BadRequestException("Count must be greater than zero.");
+
+        count = Math.Min(count, 50);
+
+        var searches = await _unitOfWork.UserSearches.GetRecentSearchesAsync(
+            userId,
+            count,
+            cancellationToken);
+
+        return searches.Select(x => new UserSearchDto
+        {
+            Id = x.Id,
+            Term = x.Term,
+            SearchedAt = x.SearchedAt
+        }).ToList();
+    }
+
+    public async Task<bool> DeleteSearchAsync(int userId, int searchId, CancellationToken cancellationToken = default)
+    {
+        return await _unitOfWork.UserSearches.DeleteSearchAsync(userId, searchId, cancellationToken);
+    }
+
+    public async Task DeleteAllSearchesAsync(int userId, CancellationToken cancellationToken = default)
+    {
+        await _unitOfWork.UserSearches.DeleteAllSearchesAsync(userId, cancellationToken);
+    }
+
+    private static string NormalizeTerm(string term)
+    {
+        return string.Join(' ', term.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)).ToLowerInvariant();
+    }
+}

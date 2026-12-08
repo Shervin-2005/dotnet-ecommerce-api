@@ -56,6 +56,7 @@ public static class ApplicationServiceExtensions
         services.AddScoped<IFavoriteProductService, FavoriteProductService>();
         services.AddScoped<ISearchTermService, SearchTermService>();
         services.AddScoped<IProductSearchService, ProductSearchService>();
+        services.AddScoped<IUserSearchService, UserSearchService>();
         
         services.AddOptions<DefaultImagesOptions>().BindConfiguration("DefaultImages")
             .Validate(options => Uri.TryCreate(
