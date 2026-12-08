@@ -13,6 +13,7 @@ using Application.Interfaces.ProductQuestionAndAnswerReaction;
 using Application.Interfaces.Review;
 using Application.Interfaces.ReviewReaction;
 using Application.Interfaces.ReviewReport;
+using Application.Interfaces.SearchTerm;
 using Application.Interfaces.SupportChat;
 using Application.Interfaces.UserAndAuth;
 using Application.Jobs;
@@ -53,6 +54,8 @@ public static class ApplicationServiceExtensions
         services.AddScoped<IProductQuestionAnswerReactionService, ProductQuestionAnswerReactionService>();
         services.AddScoped<IProductQuestionReactionService, ProductQuestionReactionService>();
         services.AddScoped<IFavoriteProductService, FavoriteProductService>();
+        services.AddScoped<ISearchTermService, SearchTermService>();
+        services.AddScoped<IProductSearchService, ProductSearchService>();
         
         services.AddOptions<DefaultImagesOptions>().BindConfiguration("DefaultImages")
             .Validate(options => Uri.TryCreate(
