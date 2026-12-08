@@ -1,4 +1,6 @@
-namespace Application.DTOs.Product;
+using Application.DTOs.Product;
+
+namespace Application.DTOs.SearchTerm;
 
 public class ProductSearchRequest
 {
