@@ -74,6 +74,7 @@ namespace Infrastructure.Repositories.Common
         private IFavoriteProductRepository? _favoriteProducts;
         private ISearchTermRepository? _searchTerms;
         private IProductSearchRepository _productSearches;
+        private IUserSearchRepository _userSearches;
         
         public UnitOfWork(AppDbContext context)
         {
@@ -114,6 +115,7 @@ namespace Infrastructure.Repositories.Common
         public IFavoriteProductRepository FavoriteProducts => _favoriteProducts ??= new FavoriteProductRepository(_context);
         public ISearchTermRepository SearchTerms => _searchTerms ??= new SearchTermRepository(_context);
         public IProductSearchRepository ProductSearches => _productSearches ??= new ProductSearchRepository(_context);
+        public IUserSearchRepository UserSearches => _userSearches ??= new UserSearchRepository(_context);
         public async Task<int> SaveChangesAsync() => await _context.SaveChangesAsync();
         public void Dispose() => _context.Dispose();
     }

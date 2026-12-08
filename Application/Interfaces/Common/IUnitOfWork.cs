@@ -55,6 +55,7 @@ namespace Application.Interfaces.Common
         IProductQuestionAnswerReactionRepository ProductQuestionAnswerReactions { get; }
         IFavoriteProductRepository FavoriteProducts { get; }
         ISearchTermRepository SearchTerms { get; }
+        IUserSearchRepository UserSearches { get; }
         Task<int> SaveChangesAsync();
     }
 }
