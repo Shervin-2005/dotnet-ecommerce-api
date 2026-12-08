@@ -13,6 +13,7 @@ using Application.Interfaces.ProductQuestionAndAnswerReaction;
 using Application.Interfaces.Review;
 using Application.Interfaces.ReviewReaction;
 using Application.Interfaces.ReviewReport;
+using Application.Interfaces.SearchTerm;
 using Application.Interfaces.SupportChat;
 using Application.Interfaces.UserAndAuth;
 
@@ -27,6 +28,7 @@ namespace Application.Interfaces.Common
         IProductAttributeRepository ProductAttributes { get; }
         IProductAttributeValueRepository ProductAttributeValues { get; }
         IProductTagRepository ProductTags { get; }
+        IProductSearchRepository ProductSearches { get; }
         IBrandRepository Brands { get; }
         IBrandGroupRepository BrandGroups { get; }
         ICategoryRepository Categories { get; }
@@ -52,6 +54,7 @@ namespace Application.Interfaces.Common
         IProductQuestionReactionRepository  ProductQuestionReactions { get; }
         IProductQuestionAnswerReactionRepository ProductQuestionAnswerReactions { get; }
         IFavoriteProductRepository FavoriteProducts { get; }
+        ISearchTermRepository SearchTerms { get; }
         Task<int> SaveChangesAsync();
     }
 }

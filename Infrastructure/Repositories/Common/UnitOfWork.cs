@@ -14,6 +14,7 @@ using Application.Interfaces.ProductQuestionAndAnswerReaction;
 using Application.Interfaces.Review;
 using Application.Interfaces.ReviewReaction;
 using Application.Interfaces.ReviewReport;
+using Application.Interfaces.SearchTerm;
 using Application.Interfaces.SupportChat;
 using Application.Interfaces.UserAndAuth;
 using Infrastructure.Data;
@@ -30,6 +31,7 @@ using Infrastructure.Repositories.Product;
 using Infrastructure.Repositories.ProductQuestionAndAnswer;
 using Infrastructure.Repositories.ProductQuestionAndAnswerReaction;
 using Infrastructure.Repositories.Review;
+using Infrastructure.Repositories.SearchTerm;
 using Infrastructure.Repositories.SupportChat;
 using Infrastructure.Repositories.UserAndAuth;
 
@@ -70,7 +72,8 @@ namespace Infrastructure.Repositories.Common
         private IProductQuestionReactionRepository? _productQuestionReactions;
         private IProductQuestionAnswerReactionRepository? _productQuestionAnswerReactions;
         private IFavoriteProductRepository? _favoriteProducts;
-        
+        private ISearchTermRepository? _searchTerms;
+        private IProductSearchRepository _productSearches;
         
         public UnitOfWork(AppDbContext context)
         {
@@ -108,7 +111,9 @@ namespace Infrastructure.Repositories.Common
         public IProductQuestionAnswerRepository ProductQuestionAnswers => _productQuestionAnswers ??= new ProductQuestionAnswerRepository(_context);
         public IProductQuestionReactionRepository ProductQuestionReactions => _productQuestionReactions ??= new ProductQuestionReactionRepository(_context);
         public IProductQuestionAnswerReactionRepository ProductQuestionAnswerReactions => _productQuestionAnswerReactions ??= new ProductQuestionAnswerReactionRepository(_context);
-        public IFavoriteProductRepository FavoriteProducts => _favoriteProducts ??= new FavoriteProductRepository( _context );
+        public IFavoriteProductRepository FavoriteProducts => _favoriteProducts ??= new FavoriteProductRepository(_context);
+        public ISearchTermRepository SearchTerms => _searchTerms ??= new SearchTermRepository(_context);
+        public IProductSearchRepository ProductSearches => _productSearches ??= new ProductSearchRepository(_context);
         public async Task<int> SaveChangesAsync() => await _context.SaveChangesAsync();
         public void Dispose() => _context.Dispose();
     }
