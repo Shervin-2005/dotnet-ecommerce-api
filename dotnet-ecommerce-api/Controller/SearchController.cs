@@ -1,23 +1,25 @@
+using System.Security.Claims;
 using Application.DTOs.SearchTerm;
 using Application.Interfaces.SearchTerm;
+using Domain.Exceptions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace dotnet_ecommerce_api.Controller;
 
-[ApiController]
-[Route("api/[controller]")]
-[AllowAnonymous]
-public class SearchController : ControllerBase
+public class SearchController : BaseController
 {
     private readonly ISearchTermService _searchTermService;
     private readonly IProductSearchService _productSearchService;
-    
+    private readonly IUserSearchService _userSearchService;
 
-    public SearchController(ISearchTermService searchTermService, IProductSearchService productSearchService)
+    public SearchController(ISearchTermService searchTermService,
+        IProductSearchService productSearchService,
+        IUserSearchService userSearchService)
     {
         _searchTermService = searchTermService;
         _productSearchService = productSearchService;
+        _userSearchService = userSearchService;
     }
 
     [HttpGet("popular")]
@@ -36,11 +38,68 @@ public class SearchController : ControllerBase
         return NoContent();
     }
     
+    [Authorize]
+    [HttpPost("recent")]
+    public async Task<IActionResult> RecordRecentSearch([FromBody] RecordSearchRequest request, CancellationToken cancellationToken)
+    {
+        var userId = GetCurrentUserId();
+
+        await _userSearchService.RecordSearchAsync(userId, request.Term, cancellationToken);
+
+        return Ok();
+    }
+    
     [HttpGet("search")]
     public async Task<IActionResult> Search([FromQuery] ProductSearchRequest request, CancellationToken cancellationToken)
     {
         var result = await _productSearchService.SearchAsync(request, cancellationToken);
 
         return Ok(result);
+    }
+    
+    [Authorize]
+    [HttpGet("recent")]
+    public async Task<IActionResult> GetRecentSearches([FromQuery] int count = 10, CancellationToken cancellationToken = default)
+    {
+        var userId = GetCurrentUserId();
+
+        var result = await _userSearchService.GetRecentSearchesAsync(userId, count, cancellationToken);
+
+        return Ok(result);
+    }
+    
+    [Authorize]
+    [HttpDelete("recent/{searchId:int}")]
+    public async Task<IActionResult> DeleteSearch(int searchId, CancellationToken cancellationToken)
+    {
+        var userId = GetCurrentUserId();
+
+        var deleted = await _userSearchService.DeleteSearchAsync(userId, searchId, cancellationToken);
+
+        if (!deleted)
+            return NotFound();
+
+        return NoContent();
+    }
+    
+    [Authorize]
+    [HttpDelete("recent")]
+    public async Task<IActionResult> DeleteAllSearches(CancellationToken cancellationToken)
+    {
+        var userId = GetCurrentUserId();
+
+        await _userSearchService.DeleteAllSearchesAsync(userId, cancellationToken);
+
+        return NoContent();
+    }
+    
+    private int GetCurrentUserId()
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (!int.TryParse(userId, out var id))
+            throw new UnauthorizedException();
+
+        return id;
     }
 }
