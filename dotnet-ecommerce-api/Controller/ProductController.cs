@@ -157,14 +157,6 @@ namespace dotnet_ecommerce_api.Controller
             return NoContent();
         }
         
-        [HttpGet("search")]
-        public async Task<IActionResult> Search([FromQuery] ProductSearchRequest request, CancellationToken cancellationToken)
-        {
-            var result = await _productService.SearchAsync(request, cancellationToken);
-
-            return Ok(result);
-        }
-        
         [HttpGet("{productId:int}/similar")]
         public async Task<IActionResult> GetSimilarProducts([FromRoute] int productId, [FromQuery] int count = 8, CancellationToken cancellationToken = default)
         {
