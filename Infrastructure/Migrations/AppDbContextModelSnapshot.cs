@@ -1236,6 +1236,40 @@ namespace Infrastructure.Migrations
                     b.ToTable("ReviewReports");
                 });
 
+            modelBuilder.Entity("Domain.Entities.SearchTerm", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("LastSearchedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("NormalizedTerm")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<long>("SearchCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(0L);
+
+                    b.Property<string>("Term")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedTerm")
+                        .IsUnique();
+
+                    b.ToTable("SearchTerms");
+                });
+
             modelBuilder.Entity("Domain.Entities.SupportConversation", b =>
                 {
                     b.Property<int>("SupportConversationId")
