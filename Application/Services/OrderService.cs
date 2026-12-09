@@ -167,7 +167,8 @@ public class OrderService : IOrderService
     
     foreach (var item in cart.Items.ToList())
         _unitOfWork.CartItems.Delete(item);
-
+    
+    order.OrderNumber = GenerateOrderNumber(order.OrderId);
     await _unitOfWork.SaveChangesAsync();
 
     return _mapper.Map<OrderDto>(order);
@@ -209,6 +210,15 @@ public class OrderService : IOrderService
         return (OrderActionResult.Success, _mapper.Map<OrderDto>(order));
     }
 
+    public async Task<OrderDto> GetOrderDetailByNumberAsync(string orderNumber, int userId, bool isAdmin)
+    {
+        var order = await _unitOfWork.Orders.GetByOrderNumberWithDetailsAsync(orderNumber);
+
+        if (order is null || (!isAdmin && order.UserId != userId))
+            throw new NotFoundException("Order not found.");
+
+        return _mapper.Map<OrderDto>(order);
+    }
     public async Task<OrderActionResult> UpdateStatusAsync(int orderId, UpdateOrderStatusDto dto)
     {
         var order = await _unitOfWork.Orders.GetByIdAsync(orderId);
@@ -337,5 +347,10 @@ public class OrderService : IOrderService
                 _logger.LogWarning(
                     ex, "Concurrency conflict while cancelling expired orders.");
         }
+    }
+    
+    private static string GenerateOrderNumber(int orderId)
+    {
+        return $"NC-{DateTime.UtcNow:yyyyMMdd}-{orderId:D6}";
     }
 }

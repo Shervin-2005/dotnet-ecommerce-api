@@ -10,6 +10,13 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
     {
         builder.HasKey(o => o.OrderId);
 
+        builder.Property(x => x.OrderNumber)
+            .IsRequired()
+            .HasMaxLength(30);
+
+        builder.HasIndex(x => x.OrderNumber)
+            .IsUnique();
+        
         builder.Property(o => o.Status)
             .IsRequired()
             .HasConversion<string>() 

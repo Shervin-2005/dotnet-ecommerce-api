@@ -56,6 +56,18 @@ namespace dotnet_ecommerce_api.Controller
                 _ => BadRequest()
             };
         }
+        
+        [HttpGet("track/{orderNumber}")]
+        [Authorize]
+        public async Task<IActionResult> TrackOrder(string orderNumber)
+        {
+            var userId = GetUserId();
+            var isAdmin = User.IsInRole("Admin");
+            
+            var order = await _orderService.GetOrderDetailByNumberAsync(orderNumber, userId, isAdmin);
+
+            return Ok(order);
+        }
 
         [HttpPut("{id:int}/status")]
         [Authorize(Roles = "Admin")]

@@ -21,6 +21,17 @@ public class OrderRepository : GenericRepository<Domain.Entities.Order>,
             .Include(o => o.Items)
             .ThenInclude(i => i.ProductVariant)
             .FirstOrDefaultAsync(o => o.OrderId == orderId);
+    
+    public async Task<Domain.Entities.Order?> GetByOrderNumberWithDetailsAsync(string orderNumber)
+    {
+        return await _context.Orders
+            .AsNoTracking()
+            .Include(x => x.Items)
+            .ThenInclude(x => x.Product)
+            .Include(x => x.Items)
+            .ThenInclude(x => x.ProductVariant)
+            .SingleOrDefaultAsync(x => x.OrderNumber == orderNumber);
+    }
 
     public async Task<PagedResult<Domain.Entities.Order>> GetByUserIdPagedWithDetailsAsync(int userId, PaginationRequest request, CancellationToken cancellationToken = default)
     {
