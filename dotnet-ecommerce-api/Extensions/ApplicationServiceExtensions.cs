@@ -1,3 +1,4 @@
+using Application.Interfaces.Advertisement;
 using Application.Interfaces.Brand;
 using Application.Interfaces.Cart;
 using Application.Interfaces.Category;
@@ -57,6 +58,8 @@ public static class ApplicationServiceExtensions
         services.AddScoped<ISearchTermService, SearchTermService>();
         services.AddScoped<IProductSearchService, ProductSearchService>();
         services.AddScoped<IUserSearchService, UserSearchService>();
+        services.AddScoped<IAdvertisementService, AdvertisementService>();
+        
         
         services.AddOptions<DefaultImagesOptions>().BindConfiguration("DefaultImages")
             .Validate(options => Uri.TryCreate(
