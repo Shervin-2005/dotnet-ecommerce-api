@@ -18,7 +18,7 @@ public class UpdateCategoryRequestValidator : AbstractValidator<UpdateCategoryRe
             RuleFor(x => x.File)
                 .Must(ImageFileValidator.IsValid)
                 .WithMessage(
-                    "Invalid image. Upload a valid JPEG, PNG, or WebP image no larger than 5 MB.");
+                    "Invalid image. Upload a valid JPEG, PNG, WebP, or GIF image no larger than 5 MB.");
         });
         
         RuleFor(x => x.ParentCategoryId)

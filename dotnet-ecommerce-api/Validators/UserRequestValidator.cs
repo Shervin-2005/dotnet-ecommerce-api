@@ -19,6 +19,6 @@ public class UserRequestValidator : AbstractValidator<UserRequest>
         
         RuleFor(x => x.File)
             .Must(file => file is null || ImageFileValidator.IsValid(file))
-            .WithMessage("The image must be a valid JPEG, PNG, or WebP file no larger than 5 MB.");
+            .WithMessage("Invalid image. Upload a valid JPEG, PNG, WebP, or GIF image no larger than 5 MB.");
     }
 }

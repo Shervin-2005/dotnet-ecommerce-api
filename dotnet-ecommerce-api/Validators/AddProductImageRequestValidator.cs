@@ -11,7 +11,7 @@ public class AddProductImageRequestValidator : AbstractValidator<AddProductImage
             .NotNull()
             .WithMessage("An image is required.")
             .Must(ImageFileValidator.IsValid)
-            .WithMessage("Invalid image. Upload a valid JPEG, PNG, or WebP image no larger than 5 MB.");
+            .WithMessage("Invalid image. Upload a valid JPEG, PNG, WebP, or GIF image no larger than 5 MB.");
 
         RuleFor(x => x.DisplayOrder)
             .GreaterThanOrEqualTo(0);

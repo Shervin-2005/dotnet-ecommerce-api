@@ -18,7 +18,7 @@ public class CreateCategoryRequestValidator : AbstractValidator<CreateCategoryRe
             .WithMessage("Category image is required.")
             .Must(ImageFileValidator.IsValid)
             .WithMessage(
-                "Invalid image. Upload a valid JPEG, PNG, or WebP image no larger than 5 MB.");
+                "Invalid image. Upload a valid JPEG, PNG, WebP, or GIF image no larger than 5 MB.");
         
         RuleFor(x => x.ParentCategoryId)
             .GreaterThan(0)

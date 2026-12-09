@@ -22,6 +22,6 @@ public class CreateBrandRequestValidator : AbstractValidator<CreateBrandRequest>
             .WithMessage("Brand image is required.")
             .Must(ImageFileValidator.IsValid)
             .WithMessage(
-                "Invalid image. Upload a valid JPEG, PNG, or WebP image no larger than 5 MB.");
+                "Invalid image. Upload a valid JPEG, PNG, WebP, or GIF image no larger than 5 MB.");
     }
 }

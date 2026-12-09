@@ -61,6 +61,6 @@ public class ProductRequestValidator : AbstractValidator<ProductRequest>
         RuleForEach(x => x.Images)
             .Must(ImageFileValidator.IsValid)
             .WithMessage(
-                "Each image must be a valid JPEG, PNG, or WebP image no larger than 5 MB.");
+                "Invalid image. Upload a valid JPEG, PNG, WebP, or GIF image no larger than 5 MB.");
     }
 }

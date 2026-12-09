@@ -12,7 +12,8 @@ public static class ImageFileValidator
         {
             "image/jpeg",
             "image/png",
-            "image/webp"
+            "image/webp",
+            "image/gif"
         };
 
     private static readonly HashSet<string> AllowedExtensions =
@@ -21,7 +22,8 @@ public static class ImageFileValidator
             ".jpg",
             ".jpeg",
             ".png",
-            ".webp"
+            ".webp",
+            ".gif"
         };
 
     private const int MaxImageDimension = 10_000;
@@ -104,6 +106,10 @@ public static class ImageFileValidator
                || string.Equals(
                    format.Name,
                    "WEBP",
+                   StringComparison.OrdinalIgnoreCase)
+               || string.Equals(
+                   format.Name,
+                   "GIF",
                    StringComparison.OrdinalIgnoreCase);
     }
 }
