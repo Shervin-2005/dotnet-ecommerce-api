@@ -33,6 +33,7 @@ namespace dotnet_ecommerce_api.Controller
             {
                 CartActionResult.Success => NoContent(),
                 CartActionResult.ProductNotFound => NotFound("Product not found."),
+                CartActionResult.ProductVariantNotFound => BadRequest("Invalid product variant."),
                 CartActionResult.OutOfStock => Conflict("Not enough stock available."),
                 _ => BadRequest()
             };
