@@ -35,6 +35,7 @@ namespace Infrastructure.Data
         public DbSet<FavoriteProduct> FavoriteProducts => Set<FavoriteProduct>();
         public DbSet<SearchTerm> SearchTerms { get; set; }
         public DbSet<UserSearch> UserSearches { get; set; }
+        public DbSet<Advertisement> Advertisements { get; set; }
         
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
