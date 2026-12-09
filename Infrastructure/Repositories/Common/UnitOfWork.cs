@@ -1,4 +1,5 @@
-﻿using Application.Interfaces.Brand;
+﻿using Application.Interfaces.Advertisement;
+using Application.Interfaces.Brand;
 using Application.Interfaces.Cart;
 using Application.Interfaces.Category;
 using Application.Interfaces.Common;
@@ -18,6 +19,7 @@ using Application.Interfaces.SearchTerm;
 using Application.Interfaces.SupportChat;
 using Application.Interfaces.UserAndAuth;
 using Infrastructure.Data;
+using Infrastructure.Repositories.Advertisement;
 using Infrastructure.Repositories.Brand;
 using Infrastructure.Repositories.Cart;
 using Infrastructure.Repositories.Category;
@@ -75,6 +77,7 @@ namespace Infrastructure.Repositories.Common
         private ISearchTermRepository? _searchTerms;
         private IProductSearchRepository _productSearches;
         private IUserSearchRepository _userSearches;
+        private IAdvertisementRepository? _advertisements;
         
         public UnitOfWork(AppDbContext context)
         {
@@ -116,6 +119,7 @@ namespace Infrastructure.Repositories.Common
         public ISearchTermRepository SearchTerms => _searchTerms ??= new SearchTermRepository(_context);
         public IProductSearchRepository ProductSearches => _productSearches ??= new ProductSearchRepository(_context);
         public IUserSearchRepository UserSearches => _userSearches ??= new UserSearchRepository(_context);
+        public IAdvertisementRepository Advertisements => _advertisements ??= new AdvertisementRepository(_context);
         public async Task<int> SaveChangesAsync() => await _context.SaveChangesAsync();
         public void Dispose() => _context.Dispose();
     }

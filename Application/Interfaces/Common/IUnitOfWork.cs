@@ -1,4 +1,5 @@
-﻿using Application.Interfaces.Brand;
+﻿using Application.Interfaces.Advertisement;
+using Application.Interfaces.Brand;
 using Application.Interfaces.Cart;
 using Application.Interfaces.Category;
 using Application.Interfaces.FavoriteProduct;
@@ -56,6 +57,7 @@ namespace Application.Interfaces.Common
         IFavoriteProductRepository FavoriteProducts { get; }
         ISearchTermRepository SearchTerms { get; }
         IUserSearchRepository UserSearches { get; }
+        IAdvertisementRepository Advertisements { get; }
         Task<int> SaveChangesAsync();
     }
 }
