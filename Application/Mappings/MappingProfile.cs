@@ -1,4 +1,5 @@
-﻿using Application.DTOs.Product;
+﻿using Application.DTOs.Advertisement;
+using Application.DTOs.Product;
 using Application.DTOs.Category;
 using Application.DTOs.Cart;
 using Application.DTOs.Order;
@@ -187,6 +188,11 @@ namespace Application.Mappings
             
             //FavoriteProduct
             CreateMap<FavoriteProduct, FavoriteProductDto>();
+            
+            //Advertisement 
+            CreateMap<Advertisement, AdvertisementDto>();
+            CreateMap<CreateAdvertisementDto, Advertisement>();
+            CreateMap<UpdateAdvertisementDto, Advertisement>();
         }
     }
 }
