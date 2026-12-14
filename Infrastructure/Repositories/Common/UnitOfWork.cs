@@ -12,6 +12,7 @@ using Application.Interfaces.Payment;
 using Application.Interfaces.Product;
 using Application.Interfaces.ProductQuestionAndAnswer;
 using Application.Interfaces.ProductQuestionAndAnswerReaction;
+using Application.Interfaces.ReturnRequest;
 using Application.Interfaces.Review;
 using Application.Interfaces.ReviewReaction;
 using Application.Interfaces.ReviewReport;
@@ -32,6 +33,7 @@ using Infrastructure.Repositories.Payment;
 using Infrastructure.Repositories.Product;
 using Infrastructure.Repositories.ProductQuestionAndAnswer;
 using Infrastructure.Repositories.ProductQuestionAndAnswerReaction;
+using Infrastructure.Repositories.ReturnRequest;
 using Infrastructure.Repositories.Review;
 using Infrastructure.Repositories.SearchTerm;
 using Infrastructure.Repositories.SupportChat;
@@ -78,6 +80,9 @@ namespace Infrastructure.Repositories.Common
         private IProductSearchRepository _productSearches;
         private IUserSearchRepository _userSearches;
         private IAdvertisementRepository? _advertisements;
+        private IReturnRequestRepository? _returnRequests;
+        private IReturnRequestItemRepository? _returnRequestItems;
+        private IReturnRequestImageRepository? _returnRequestImages;
         
         public UnitOfWork(AppDbContext context)
         {
@@ -120,6 +125,9 @@ namespace Infrastructure.Repositories.Common
         public IProductSearchRepository ProductSearches => _productSearches ??= new ProductSearchRepository(_context);
         public IUserSearchRepository UserSearches => _userSearches ??= new UserSearchRepository(_context);
         public IAdvertisementRepository Advertisements => _advertisements ??= new AdvertisementRepository(_context);
+        public IReturnRequestRepository ReturnRequests => _returnRequests ??= new ReturnRequestRepository(_context);
+        public IReturnRequestItemRepository ReturnRequestItems => _returnRequestItems ??= new ReturnRequestItemRepository(_context);
+        public IReturnRequestImageRepository ReturnRequestImages => _returnRequestImages ??= new ReturnRequestImageRepository(_context);
         public async Task<int> SaveChangesAsync() => await _context.SaveChangesAsync();
         public void Dispose() => _context.Dispose();
     }

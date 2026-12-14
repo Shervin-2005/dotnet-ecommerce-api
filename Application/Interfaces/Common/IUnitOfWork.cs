@@ -11,6 +11,7 @@ using Application.Interfaces.Payment;
 using Application.Interfaces.Product;
 using Application.Interfaces.ProductQuestionAndAnswer;
 using Application.Interfaces.ProductQuestionAndAnswerReaction;
+using Application.Interfaces.ReturnRequest;
 using Application.Interfaces.Review;
 using Application.Interfaces.ReviewReaction;
 using Application.Interfaces.ReviewReport;
@@ -58,6 +59,9 @@ namespace Application.Interfaces.Common
         ISearchTermRepository SearchTerms { get; }
         IUserSearchRepository UserSearches { get; }
         IAdvertisementRepository Advertisements { get; }
+        IReturnRequestRepository ReturnRequests { get; }
+        IReturnRequestItemRepository ReturnRequestItems { get; }
+        IReturnRequestImageRepository ReturnRequestImages { get; }
         Task<int> SaveChangesAsync();
     }
 }
