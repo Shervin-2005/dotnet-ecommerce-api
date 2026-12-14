@@ -11,6 +11,7 @@ using Application.Interfaces.Payment;
 using Application.Interfaces.Product;
 using Application.Interfaces.ProductQuestionAndAnswer;
 using Application.Interfaces.ProductQuestionAndAnswerReaction;
+using Application.Interfaces.ReturnRequest;
 using Application.Interfaces.Review;
 using Application.Interfaces.ReviewReaction;
 using Application.Interfaces.ReviewReport;
@@ -59,6 +60,7 @@ public static class ApplicationServiceExtensions
         services.AddScoped<IProductSearchService, ProductSearchService>();
         services.AddScoped<IUserSearchService, UserSearchService>();
         services.AddScoped<IAdvertisementService, AdvertisementService>();
+        services.AddScoped<IReturnService, ReturnService>();
         
         
         services.AddOptions<DefaultImagesOptions>().BindConfiguration("DefaultImages")
