@@ -39,6 +39,8 @@ namespace Infrastructure.Data
         public DbSet<ReturnRequest> ReturnRequests { get; set; }
         public DbSet<ReturnRequestItem> ReturnRequestItems { get; set; }
         public DbSet<ReturnRequestImage> ReturnRequestImages { get; set; }
+        public DbSet<FaqCategory> FaqCategories { get; set; }
+        public DbSet<Faq> Faqs { get; set; }
         
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
