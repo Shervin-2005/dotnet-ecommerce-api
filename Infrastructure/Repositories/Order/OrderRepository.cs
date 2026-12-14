@@ -7,8 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Repositories.Order;
 
-public class OrderRepository : GenericRepository<Domain.Entities.Order>,
-    IOrderRepository
+public class OrderRepository : GenericRepository<Domain.Entities.Order>, IOrderRepository
 {
     public OrderRepository(AppDbContext context) : base(context)
     {
@@ -21,6 +20,13 @@ public class OrderRepository : GenericRepository<Domain.Entities.Order>,
             .Include(o => o.Items)
             .ThenInclude(i => i.ProductVariant)
             .FirstOrDefaultAsync(o => o.OrderId == orderId);
+    
+    public async Task<Domain.Entities.Order?> GetByIdWithItemsAsync(int orderId)
+    {
+        return await _context.Orders
+            .Include(o => o.Items)
+            .FirstOrDefaultAsync(o => o.OrderId == orderId);
+    }
     
     public async Task<Domain.Entities.Order?> GetByOrderNumberWithDetailsAsync(string orderNumber)
     {
