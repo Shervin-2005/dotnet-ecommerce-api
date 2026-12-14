@@ -3,6 +3,7 @@ using Application.Interfaces.Brand;
 using Application.Interfaces.Cart;
 using Application.Interfaces.Category;
 using Application.Interfaces.Common;
+using Application.Interfaces.FAQ;
 using Application.Interfaces.FavoriteProduct;
 using Application.Interfaces.FlashSale;
 using Application.Interfaces.Menu;
@@ -24,6 +25,7 @@ using Infrastructure.Repositories.Advertisement;
 using Infrastructure.Repositories.Brand;
 using Infrastructure.Repositories.Cart;
 using Infrastructure.Repositories.Category;
+using Infrastructure.Repositories.FAQ;
 using Infrastructure.Repositories.FavoriteProduct;
 using Infrastructure.Repositories.FlashSale;
 using Infrastructure.Repositories.Menu;
@@ -83,6 +85,8 @@ namespace Infrastructure.Repositories.Common
         private IReturnRequestRepository? _returnRequests;
         private IReturnRequestItemRepository? _returnRequestItems;
         private IReturnRequestImageRepository? _returnRequestImages;
+        private IFaqCategoryRepository? _faqCategories;
+        private IFaqRepository? _faqs;
         
         public UnitOfWork(AppDbContext context)
         {
@@ -128,6 +132,9 @@ namespace Infrastructure.Repositories.Common
         public IReturnRequestRepository ReturnRequests => _returnRequests ??= new ReturnRequestRepository(_context);
         public IReturnRequestItemRepository ReturnRequestItems => _returnRequestItems ??= new ReturnRequestItemRepository(_context);
         public IReturnRequestImageRepository ReturnRequestImages => _returnRequestImages ??= new ReturnRequestImageRepository(_context);
+        public IFaqCategoryRepository FaqCategories => _faqCategories ??= new FaqCategoryRepository(_context);
+        public IFaqRepository Faqs => _faqs??= new FaqRepository(_context);
+
         public async Task<int> SaveChangesAsync() => await _context.SaveChangesAsync();
         public void Dispose() => _context.Dispose();
     }

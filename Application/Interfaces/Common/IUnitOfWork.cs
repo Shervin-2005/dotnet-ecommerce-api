@@ -2,6 +2,7 @@
 using Application.Interfaces.Brand;
 using Application.Interfaces.Cart;
 using Application.Interfaces.Category;
+using Application.Interfaces.FAQ;
 using Application.Interfaces.FavoriteProduct;
 using Application.Interfaces.FlashSale;
 using Application.Interfaces.Menu;
@@ -62,6 +63,9 @@ namespace Application.Interfaces.Common
         IReturnRequestRepository ReturnRequests { get; }
         IReturnRequestItemRepository ReturnRequestItems { get; }
         IReturnRequestImageRepository ReturnRequestImages { get; }
+        IFaqCategoryRepository FaqCategories { get; }
+        IFaqRepository Faqs { get; }
+        
         Task<int> SaveChangesAsync();
     }
 }
