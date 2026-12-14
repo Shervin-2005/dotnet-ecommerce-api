@@ -36,6 +36,9 @@ namespace Infrastructure.Data
         public DbSet<SearchTerm> SearchTerms { get; set; }
         public DbSet<UserSearch> UserSearches { get; set; }
         public DbSet<Advertisement> Advertisements { get; set; }
+        public DbSet<ReturnRequest> ReturnRequests { get; set; }
+        public DbSet<ReturnRequestItem> ReturnRequestItems { get; set; }
+        public DbSet<ReturnRequestImage> ReturnRequestImages { get; set; }
         
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
