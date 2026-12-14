@@ -7,6 +7,7 @@ using Application.DTOs.Review;
 using Application.DTOs.Payment;
 using Application.DTOs.UserAndAuth;
 using Application.DTOs.Brand;
+using Application.DTOs.FAQ;
 using Application.DTOs.FavoriteProduct;
 using Application.DTOs.FlashSale;
 using Application.DTOs.Menu;
@@ -202,6 +203,22 @@ namespace Application.Mappings
                     dest => dest.Images,
                     opt => opt.MapFrom(src =>
                         src.Images.Select(image => image.ImageUrl)));
+            
+            // FAQ Category
+            CreateMap<CreateFaqCategoryDto, FaqCategory>();
+            CreateMap<UpdateFaqCategoryDto, FaqCategory>();
+            CreateMap<FaqCategory, FaqCategoryDto>();
+
+            // FAQ
+            CreateMap<CreateFaqDto, Faq>()
+                .ForMember(dest => dest.CreatedAt,
+                    opt => opt.MapFrom(_ => DateTime.UtcNow));
+            CreateMap<UpdateFaqDto, Faq>()
+                .ForMember(dest => dest.UpdatedAt,
+                    opt => opt.MapFrom(_ => DateTime.UtcNow));
+            CreateMap<Faq, FaqDto>()
+                .ForMember(dest => dest.CategoryName,
+                    opt => opt.MapFrom(src => src.Category.Name));
         }
     }
 }
