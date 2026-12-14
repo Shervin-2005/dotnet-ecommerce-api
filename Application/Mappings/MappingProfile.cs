@@ -12,6 +12,7 @@ using Application.DTOs.FlashSale;
 using Application.DTOs.Menu;
 using Application.DTOs.OfferCode;
 using Application.DTOs.ProductQuestionAndAnswer;
+using Application.DTOs.ReturnRequest;
 using Application.DTOs.ReviewReport;
 using AutoMapper;
 using Domain.Entities;
@@ -193,6 +194,14 @@ namespace Application.Mappings
             CreateMap<Advertisement, AdvertisementDto>();
             CreateMap<CreateAdvertisementDto, Advertisement>();
             CreateMap<UpdateAdvertisementDto, Advertisement>();
+            
+            //ReturnRequest
+            CreateMap<ReturnRequest, ReturnRequestDto>();
+            CreateMap<ReturnRequestItem, ReturnRequestItemDto>()
+                .ForMember(
+                    dest => dest.Images,
+                    opt => opt.MapFrom(src =>
+                        src.Images.Select(image => image.ImageUrl)));
         }
     }
 }
