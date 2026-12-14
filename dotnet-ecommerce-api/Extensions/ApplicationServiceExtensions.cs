@@ -2,6 +2,7 @@ using Application.Interfaces.Advertisement;
 using Application.Interfaces.Brand;
 using Application.Interfaces.Cart;
 using Application.Interfaces.Category;
+using Application.Interfaces.FAQ;
 using Application.Interfaces.FavoriteProduct;
 using Application.Interfaces.FlashSale;
 using Application.Interfaces.Menu;
@@ -61,7 +62,8 @@ public static class ApplicationServiceExtensions
         services.AddScoped<IUserSearchService, UserSearchService>();
         services.AddScoped<IAdvertisementService, AdvertisementService>();
         services.AddScoped<IReturnService, ReturnService>();
-        
+        services.AddScoped<IFaqCategoryService, FaqCategoryService>();
+        services.AddScoped<IFaqService, FaqService>();
         
         services.AddOptions<DefaultImagesOptions>().BindConfiguration("DefaultImages")
             .Validate(options => Uri.TryCreate(
