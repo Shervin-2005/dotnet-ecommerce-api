@@ -5,6 +5,7 @@ using Application.Interfaces.Category;
 using Application.Interfaces.FAQ;
 using Application.Interfaces.FavoriteProduct;
 using Application.Interfaces.FlashSale;
+using Application.Interfaces.Footer;
 using Application.Interfaces.Menu;
 using Application.Interfaces.OfferCode;
 using Application.Interfaces.Order;
@@ -52,6 +53,9 @@ namespace Application.Interfaces.Common
         IFlashSaleRepository FlashSales { get; }
         IMenuRepository Menus { get; }
         IMenuItemRepository MenuItems { get; }
+        IFooterSettingsRepository FooterSettings { get; }
+        IFooterBadgeRepository FooterBadges { get; }
+        IFooterSocialLinkRepository FooterSocialLinks { get; }
         IProductQuestionRepository ProductQuestions { get; }
         IProductQuestionAnswerRepository ProductQuestionAnswers { get; }
         IProductQuestionReactionRepository  ProductQuestionReactions { get; }
