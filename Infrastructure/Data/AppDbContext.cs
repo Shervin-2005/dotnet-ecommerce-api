@@ -28,6 +28,9 @@ namespace Infrastructure.Data
         public DbSet<FlashSaleItem> FlashSaleItems { get; set; } = null!;
         public DbSet<Menu> Menus { get; set; } = null!;
         public DbSet<MenuItem> MenuItems { get; set; } = null!;
+        public DbSet<FooterSettings> FooterSettings { get; set; } = null!;
+        public DbSet<FooterBadge> FooterBadges { get; set; }
+        public DbSet<FooterSocialLink> FooterSocialLinks { get; set; }
         public DbSet<ReviewReport> ReviewReports { get; set; }
         public DbSet<ReviewReaction> ReviewReactions { get; set; }
         public DbSet<ProductQuestionReaction> ProductQuestionReactions => Set<ProductQuestionReaction>();
