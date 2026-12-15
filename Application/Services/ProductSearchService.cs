@@ -1,8 +1,7 @@
 using Application.DTOs.Common;
 using Application.DTOs.Product;
-using Application.DTOs.SearchTerm;
 using Application.Interfaces.Common;
-using Application.Interfaces.SearchTerm;
+using Application.Interfaces.Product;
 using AutoMapper;
 
 namespace Application.Services;

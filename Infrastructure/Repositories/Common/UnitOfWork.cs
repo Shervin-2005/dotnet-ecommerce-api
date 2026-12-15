@@ -57,6 +57,7 @@ namespace Infrastructure.Repositories.Common
         private IProductTagRepository _productTags;
         private IBrandRepository _brands;
         private IBrandGroupRepository? _brandGroups;
+        private IBrandSearchRepository? _brandSearches;
         private ICategoryRepository _categories;
         private IUserRepository _userRepository;
         private IUserAddressRepository _userAddresses;
@@ -107,6 +108,7 @@ namespace Infrastructure.Repositories.Common
         public IProductTagRepository ProductTags => _productTags ??= new ProductTagRepository(_context);
         public IBrandRepository Brands => _brands ??= new BrandRepository(_context);
         public IBrandGroupRepository BrandGroups => _brandGroups ??= new BrandGroupRepository(_context);
+        public IBrandSearchRepository BrandSearches => _brandSearches ??= new BrandSearchRepository(_context);
         public ICategoryRepository Categories =>_categories ??= new CategoryRepository(_context);
         public IUserRepository Users => _userRepository ??= new UserRepository(_context);
         public IUserAddressRepository  UserAddresses => _userAddresses ??= new UserAddressRepository(_context);

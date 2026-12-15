@@ -1,8 +1,7 @@
 using Application.DTOs.Common;
 using Application.DTOs.Product;
-using Application.DTOs.SearchTerm;
 
-namespace Application.Interfaces.SearchTerm;
+namespace Application.Interfaces.Product;
 
 public interface IProductSearchRepository
 {

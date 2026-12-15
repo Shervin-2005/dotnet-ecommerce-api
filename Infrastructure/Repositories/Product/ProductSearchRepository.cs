@@ -1,11 +1,12 @@
 using Application.DTOs.Common;
-using Application.DTOs.SearchTerm;
+using Application.DTOs.Product;
+using Application.Interfaces.Product;
 using Application.Interfaces.SearchTerm;
 using Domain.Entities;
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace Infrastructure.Repositories.SearchTerm;
+namespace Infrastructure.Repositories.Product;
 
 public class ProductSearchRepository : IProductSearchRepository
 {

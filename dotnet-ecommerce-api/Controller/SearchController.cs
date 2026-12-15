@@ -1,5 +1,9 @@
 using System.Security.Claims;
+using Application.DTOs.Brand;
+using Application.DTOs.Product;
 using Application.DTOs.SearchTerm;
+using Application.Interfaces.Brand;
+using Application.Interfaces.Product;
 using Application.Interfaces.SearchTerm;
 using Domain.Exceptions;
 using Microsoft.AspNetCore.Authorization;
@@ -12,14 +16,17 @@ public class SearchController : BaseController
     private readonly ISearchTermService _searchTermService;
     private readonly IProductSearchService _productSearchService;
     private readonly IUserSearchService _userSearchService;
+    private readonly IBrandSearchService _brandSearchService;
 
     public SearchController(ISearchTermService searchTermService,
         IProductSearchService productSearchService,
-        IUserSearchService userSearchService)
+        IUserSearchService userSearchService,
+        IBrandSearchService brandSearchService)
     {
         _searchTermService = searchTermService;
         _productSearchService = productSearchService;
         _userSearchService = userSearchService;
+        _brandSearchService = brandSearchService;
     }
 
     [HttpGet("popular")]
@@ -53,6 +60,15 @@ public class SearchController : BaseController
     public async Task<IActionResult> Search([FromQuery] ProductSearchRequest request, CancellationToken cancellationToken)
     {
         var result = await _productSearchService.SearchAsync(request, cancellationToken);
+
+        return Ok(result);
+    }
+    
+    [Authorize(Roles = "Admin")]
+    [HttpGet("brands")]
+    public async Task<IActionResult> SearchBrands([FromQuery] BrandSearchRequest request, CancellationToken cancellationToken)
+    {
+        var result = await _brandSearchService.SearchAsync(request, cancellationToken);
 
         return Ok(result);
     }

@@ -1,6 +1,6 @@
 using Application.DTOs.Product;
 
-namespace Application.DTOs.SearchTerm;
+namespace Application.DTOs.Product;
 
 public class ProductSearchRequest
 {

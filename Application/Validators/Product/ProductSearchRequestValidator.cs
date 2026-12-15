@@ -3,7 +3,7 @@ using Application.DTOs.SearchTerm;
 using Application.Validators.Product;
 using FluentValidation;
 
-namespace Application.Validators.SearchTerm;
+namespace Application.Validators.Product;
 
 public class ProductSearchRequestValidator : AbstractValidator<ProductSearchRequest>
 {
