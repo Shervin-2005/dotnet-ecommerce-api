@@ -59,6 +59,7 @@ namespace Infrastructure.Repositories.Common
         private IBrandGroupRepository? _brandGroups;
         private IBrandSearchRepository? _brandSearches;
         private ICategoryRepository _categories;
+        private ICategorySearchRepository? _categorySearches;
         private IUserRepository _userRepository;
         private IUserAddressRepository _userAddresses;
         private IOtpVerificationRepository? _otpVerifications;
@@ -110,6 +111,7 @@ namespace Infrastructure.Repositories.Common
         public IBrandGroupRepository BrandGroups => _brandGroups ??= new BrandGroupRepository(_context);
         public IBrandSearchRepository BrandSearches => _brandSearches ??= new BrandSearchRepository(_context);
         public ICategoryRepository Categories =>_categories ??= new CategoryRepository(_context);
+        public ICategorySearchRepository CategorySearches => _categorySearches ??= new CategorySearchRepository(_context);
         public IUserRepository Users => _userRepository ??= new UserRepository(_context);
         public IUserAddressRepository  UserAddresses => _userAddresses ??= new UserAddressRepository(_context);
         public IOtpVerificationRepository OtpVerifications => _otpVerifications ??= new OtpVerificationRepository(_context);

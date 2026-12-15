@@ -37,6 +37,7 @@ public static class ApplicationServiceExtensions
         services.AddScoped<IBrandGroupService, BrandGroupService>();
         services.AddScoped<IBrandSearchService, BrandSearchService>();
         services.AddScoped<ICategoryService, CategoryService>();
+        services.AddScoped<ICategorySearchService, CategorySearchService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IOtpService, OtpService>();
         services.AddScoped<IOtpCleanupJob, OtpCleanupJob>();

@@ -1,8 +1,10 @@
 using System.Security.Claims;
 using Application.DTOs.Brand;
+using Application.DTOs.Category;
 using Application.DTOs.Product;
 using Application.DTOs.SearchTerm;
 using Application.Interfaces.Brand;
+using Application.Interfaces.Category;
 using Application.Interfaces.Product;
 using Application.Interfaces.SearchTerm;
 using Domain.Exceptions;
@@ -17,16 +19,19 @@ public class SearchController : BaseController
     private readonly IProductSearchService _productSearchService;
     private readonly IUserSearchService _userSearchService;
     private readonly IBrandSearchService _brandSearchService;
+    private readonly ICategorySearchService _categorySearchService;
 
     public SearchController(ISearchTermService searchTermService,
         IProductSearchService productSearchService,
         IUserSearchService userSearchService,
-        IBrandSearchService brandSearchService)
+        IBrandSearchService brandSearchService,
+        ICategorySearchService categorySearchService)
     {
         _searchTermService = searchTermService;
         _productSearchService = productSearchService;
         _userSearchService = userSearchService;
         _brandSearchService = brandSearchService;
+        _categorySearchService = categorySearchService;
     }
 
     [HttpGet("popular")]
@@ -69,6 +74,15 @@ public class SearchController : BaseController
     public async Task<IActionResult> SearchBrands([FromQuery] BrandSearchRequest request, CancellationToken cancellationToken)
     {
         var result = await _brandSearchService.SearchAsync(request, cancellationToken);
+
+        return Ok(result);
+    }
+    
+    [Authorize(Roles = "Admin")]
+    [HttpGet("categories")]
+    public async Task<IActionResult> SearchCategories([FromQuery] CategorySearchRequest request, CancellationToken cancellationToken)
+    {
+        var result = await _categorySearchService.SearchAsync(request, cancellationToken);
 
         return Ok(result);
     }

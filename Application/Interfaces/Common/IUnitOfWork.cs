@@ -37,6 +37,7 @@ namespace Application.Interfaces.Common
         IBrandGroupRepository BrandGroups { get; }
         IBrandSearchRepository BrandSearches { get; }
         ICategoryRepository Categories { get; }
+        ICategorySearchRepository CategorySearches { get; }
         IUserRepository Users {  get; }
         IUserAddressRepository UserAddresses { get; }
         IOtpVerificationRepository OtpVerifications { get; }
