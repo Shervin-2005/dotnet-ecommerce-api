@@ -10,6 +10,7 @@ using Application.DTOs.Brand;
 using Application.DTOs.FAQ;
 using Application.DTOs.FavoriteProduct;
 using Application.DTOs.FlashSale;
+using Application.DTOs.Footer;
 using Application.DTOs.Menu;
 using Application.DTOs.OfferCode;
 using Application.DTOs.ProductQuestionAndAnswer;
@@ -219,6 +220,31 @@ namespace Application.Mappings
             CreateMap<Faq, FaqDto>()
                 .ForMember(dest => dest.CategoryName,
                     opt => opt.MapFrom(src => src.Category.Name));
+            
+            //FooterSettings
+            CreateMap<FooterSettings, FooterSettingsDto>();
+            CreateMap<UpdateFooterSettingsDto, FooterSettings>();
+            
+            //FooterBadge
+            CreateMap<FooterBadge, FooterBadgeDto>();
+            CreateMap<CreateFooterBadgeDto, FooterBadge>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.ImageUrl, opt => opt.Ignore())
+                .ForMember(dest => dest.ImageFolderId, opt => opt.Ignore())
+                .ForMember(dest => dest.CreatedAt, opt => opt.Ignore())
+                .ForMember(dest => dest.UpdatedAt, opt => opt.Ignore())
+                .ForMember(dest => dest.IsActive, opt => opt.Ignore());
+            CreateMap<UpdateFooterBadgeDto, FooterBadge>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.ImageUrl, opt => opt.Ignore())
+                .ForMember(dest => dest.ImageFolderId, opt => opt.Ignore())
+                .ForMember(dest => dest.CreatedAt, opt => opt.Ignore())
+                .ForMember(dest => dest.UpdatedAt, opt => opt.Ignore());
+            
+            //FooterSocialLink
+            CreateMap<FooterSocialLink, FooterSocialLinkDto>();
+            CreateMap<CreateFooterSocialLinkDto, FooterSocialLink>();
+            CreateMap<UpdateFooterSocialLinkDto, FooterSocialLink>();
         }
     }
 }
