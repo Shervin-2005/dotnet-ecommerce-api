@@ -5,6 +5,7 @@ using Application.Interfaces.Category;
 using Application.Interfaces.FAQ;
 using Application.Interfaces.FavoriteProduct;
 using Application.Interfaces.FlashSale;
+using Application.Interfaces.Footer;
 using Application.Interfaces.Menu;
 using Application.Interfaces.OfferCode;
 using Application.Interfaces.Order;
@@ -52,6 +53,9 @@ public static class ApplicationServiceExtensions
         services.AddScoped<ISupportChatCleanupJob, SupportChatCleanupJob>();
         services.AddScoped<IFlashSaleService,  FlashSaleService>();
         services.AddScoped<IMenuService, MenuService>();
+        services.AddScoped<IFooterSettingsService, FooterSettingsService>();
+        services.AddScoped<IFooterBadgeService, FooterBadgeService>();
+        services.AddScoped<IFooterSocialLinkService, FooterSocialLinkService>();
         services.AddScoped<IProductQuestionAnswerService,  ProductQuestionAnswerService>();
         services.AddScoped<IProductQuestionService,  ProductQuestionService>();
         services.AddScoped<IProductQuestionAnswerReactionService, ProductQuestionAnswerReactionService>();
