@@ -1874,7 +1874,7 @@ namespace Infrastructure.Migrations
                         .IsUnique()
                         .HasFilter("\"IsDefault\" = true");
 
-                    b.ToTable("UserAddress");
+                    b.ToTable("UserAddresses");
                 });
 
             modelBuilder.Entity("Domain.Entities.UserSearch", b =>

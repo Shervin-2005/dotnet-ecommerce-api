@@ -1,6 +1,9 @@
+using Application.DTOs.Common;
 using Application.DTOs.SearchTerm;
+using Application.DTOs.UserAndAuth;
 using Application.Interfaces.Common;
-using Application.Interfaces.SearchTerm;
+using Application.Interfaces.UserAndAuth;
+using AutoMapper;
 using Domain.Exceptions;
 
 namespace Application.Services;
@@ -8,10 +11,29 @@ namespace Application.Services;
 public class UserSearchService : IUserSearchService
 {
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IMapper _mapper;
 
-    public UserSearchService(IUnitOfWork unitOfWork)
+    public UserSearchService(IUnitOfWork unitOfWork, IMapper mapper)
     {
         _unitOfWork = unitOfWork;
+        _mapper = mapper;
+    }
+    
+    public async Task<PagedResult<UserDto>> SearchAsync(
+        UserSearchRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _unitOfWork.UserSearches.SearchAsync(
+            request,
+            cancellationToken);
+
+        return new PagedResult<UserDto>
+        {
+            Items = _mapper.Map<IReadOnlyList<UserDto>>(result.Items),
+            Page = result.Page,
+            PageSize = result.PageSize,
+            TotalCount = result.TotalCount
+        };
     }
 
     public async Task RecordSearchAsync(

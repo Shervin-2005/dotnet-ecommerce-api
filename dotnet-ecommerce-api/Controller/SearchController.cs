@@ -3,10 +3,12 @@ using Application.DTOs.Brand;
 using Application.DTOs.Category;
 using Application.DTOs.Product;
 using Application.DTOs.SearchTerm;
+using Application.DTOs.UserAndAuth;
 using Application.Interfaces.Brand;
 using Application.Interfaces.Category;
 using Application.Interfaces.Product;
 using Application.Interfaces.SearchTerm;
+using Application.Interfaces.UserAndAuth;
 using Domain.Exceptions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -34,6 +36,15 @@ public class SearchController : BaseController
         _categorySearchService = categorySearchService;
     }
 
+    [Authorize(Roles = "Admin")]
+    [HttpGet("users")]
+    public async Task<IActionResult> SearchUsers([FromQuery] UserSearchRequest request, CancellationToken cancellationToken)
+    {
+        var result = await _userSearchService.SearchAsync(request, cancellationToken);
+
+        return Ok(result);
+    }
+    
     [HttpGet("popular")]
     public async Task<IActionResult> GetPopularSearches([FromQuery] int count = 10, CancellationToken cancellationToken = default)
     {

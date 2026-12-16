@@ -1,9 +1,15 @@
+using Application.DTOs.Common;
+using Application.DTOs.UserAndAuth;
 using Domain.Entities;
 
-namespace Application.Interfaces.SearchTerm;
+namespace Application.Interfaces.UserAndAuth;
 
 public interface IUserSearchRepository
 {
+    Task<PagedResult<User>> SearchAsync(
+        UserSearchRequest request,
+        CancellationToken cancellationToken = default);
+    
     Task RecordSearchAsync(
         int userId,
         string term,

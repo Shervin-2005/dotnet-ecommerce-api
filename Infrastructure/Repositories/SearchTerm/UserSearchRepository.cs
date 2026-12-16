@@ -1,4 +1,6 @@
-using Application.Interfaces.SearchTerm;
+using Application.DTOs.Common;
+using Application.DTOs.UserAndAuth;
+using Application.Interfaces.UserAndAuth;
 using Domain.Entities;
 using Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -13,7 +15,90 @@ public class UserSearchRepository : IUserSearchRepository
     {
         _context = context;
     }
+    
+    public async Task<PagedResult<User>> SearchAsync(
+        UserSearchRequest request, 
+        CancellationToken cancellationToken = default) 
+    { 
+        var query = _context.Users
+            .IgnoreQueryFilters()
+            .AsNoTracking();
+        
+        if (request.IsDeleted.HasValue) 
+        {
+            query = query.Where(u =>
+                u.IsDeleted == request.IsDeleted.Value);
+        }
 
+        if (!string.IsNullOrWhiteSpace(request.Search))
+        {
+            var search = $"%{request.Search.Trim()}%";
+
+            query = query.Where(u =>
+                EF.Functions.ILike(u.FirstName ?? "", search) ||
+                EF.Functions.ILike(u.LastName ?? "", search) ||
+                EF.Functions.ILike(
+                    (u.FirstName ?? "") + " " + (u.LastName ?? ""),
+                    search) ||
+                EF.Functions.ILike(u.PhoneNumber, search) ||
+                _context.UserAddresses.Any(a =>
+                    a.UserId == u.UserId &&
+                    (
+                        EF.Functions.ILike(a.Province, search) ||
+                        EF.Functions.ILike(a.City, search) ||
+                        EF.Functions.ILike(a.AddressLine, search) ||
+                        EF.Functions.ILike(a.PostalCode, search)
+                    )));
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.PhoneNumber))
+        {
+            var phone = $"%{request.PhoneNumber.Trim()}%";
+
+            query = query.Where(u =>
+                EF.Functions.ILike(u.PhoneNumber, phone));
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.Province))
+        {
+            var province = $"%{request.Province.Trim()}%";
+
+            query = query.Where(u =>
+                _context.UserAddresses.Any(a =>
+                    a.UserId == u.UserId &&
+                    EF.Functions.ILike(a.Province, province)));
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.City))
+        {
+            var city = $"%{request.City.Trim()}%";
+
+            query = query.Where(u =>
+                _context.UserAddresses.Any(a =>
+                    a.UserId == u.UserId &&
+                    EF.Functions.ILike(a.City, city)));
+        }
+
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        var skip = (int)Math.Min(
+            ((long)request.Page - 1) * request.PageSize,
+            int.MaxValue);
+
+        var users = await query
+            .OrderBy(u => u.UserId)
+            .Skip(skip)
+            .Take(request.PageSize)
+            .ToListAsync(cancellationToken);
+
+        return new PagedResult<User>
+        {
+            Items = users,
+            Page = request.Page,
+            PageSize = request.PageSize,
+            TotalCount = totalCount
+        }; 
+    }
     public async Task RecordSearchAsync(
         int userId,
         string term,
