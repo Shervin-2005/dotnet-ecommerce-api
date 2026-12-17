@@ -94,6 +94,7 @@ namespace Infrastructure.Repositories.Common
         private IUserSearchRepository _userSearches;
         private IAdvertisementRepository? _advertisements;
         private IReturnRequestRepository? _returnRequests;
+        private IReturnRequestSearchRepository? _returnRequestSearches;
         private IReturnRequestItemRepository? _returnRequestItems;
         private IReturnRequestImageRepository? _returnRequestImages;
         private IFaqCategoryRepository? _faqCategories;
@@ -150,6 +151,7 @@ namespace Infrastructure.Repositories.Common
         public IUserSearchRepository UserSearches => _userSearches ??= new UserSearchRepository(_context);
         public IAdvertisementRepository Advertisements => _advertisements ??= new AdvertisementRepository(_context);
         public IReturnRequestRepository ReturnRequests => _returnRequests ??= new ReturnRequestRepository(_context);
+        public IReturnRequestSearchRepository ReturnRequestSearches => _returnRequestSearches ??= new ReturnRequestSearchRepository(_context);
         public IReturnRequestItemRepository ReturnRequestItems => _returnRequestItems ??= new ReturnRequestItemRepository(_context);
         public IReturnRequestImageRepository ReturnRequestImages => _returnRequestImages ??= new ReturnRequestImageRepository(_context);
         public IFaqCategoryRepository FaqCategories => _faqCategories ??= new FaqCategoryRepository(_context);

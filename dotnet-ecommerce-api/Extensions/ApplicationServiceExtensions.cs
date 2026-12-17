@@ -72,6 +72,7 @@ public static class ApplicationServiceExtensions
         services.AddScoped<IUserSearchService, UserSearchService>();
         services.AddScoped<IAdvertisementService, AdvertisementService>();
         services.AddScoped<IReturnService, ReturnService>();
+        services.AddScoped<IReturnRequestSearchService, ReturnRequestSearchService>();
         services.AddScoped<IFaqCategoryService, FaqCategoryService>();
         services.AddScoped<IFaqService, FaqService>();
         

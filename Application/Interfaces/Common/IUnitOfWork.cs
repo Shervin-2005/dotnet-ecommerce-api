@@ -71,6 +71,7 @@ namespace Application.Interfaces.Common
         IUserSearchRepository UserSearches { get; }
         IAdvertisementRepository Advertisements { get; }
         IReturnRequestRepository ReturnRequests { get; }
+        IReturnRequestSearchRepository ReturnRequestSearches { get; }
         IReturnRequestItemRepository ReturnRequestItems { get; }
         IReturnRequestImageRepository ReturnRequestImages { get; }
         IFaqCategoryRepository FaqCategories { get; }

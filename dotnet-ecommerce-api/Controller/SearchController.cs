@@ -4,6 +4,7 @@ using Application.DTOs.Category;
 using Application.DTOs.Order;
 using Application.DTOs.Product;
 using Application.DTOs.ProductQuestionAndAnswer;
+using Application.DTOs.ReturnRequest;
 using Application.DTOs.Review;
 using Application.DTOs.SearchTerm;
 using Application.DTOs.UserAndAuth;
@@ -12,6 +13,7 @@ using Application.Interfaces.Category;
 using Application.Interfaces.Order;
 using Application.Interfaces.Product;
 using Application.Interfaces.ProductQuestionAndAnswer;
+using Application.Interfaces.ReturnRequest;
 using Application.Interfaces.Review;
 using Application.Interfaces.SearchTerm;
 using Application.Interfaces.UserAndAuth;
@@ -32,6 +34,7 @@ public class SearchController : BaseController
     private readonly IReviewSearchService _reviewSearchService;
     private readonly IQuestionSearchService _questionSearchService;
     private readonly IAnswerSearchService _answerSearchService;
+    private readonly IReturnRequestSearchService _returnRequestSearchService;
 
     public SearchController(ISearchTermService searchTermService,
         IProductSearchService productSearchService,
@@ -41,7 +44,8 @@ public class SearchController : BaseController
         IOrderSearchService orderSearchService,
         IReviewSearchService reviewSearchService,
         IQuestionSearchService questionSearchService,
-        IAnswerSearchService answerSearchService)
+        IAnswerSearchService answerSearchService,
+        IReturnRequestSearchService returnRequestSearchService)
     {
         _searchTermService = searchTermService;
         _productSearchService = productSearchService;
@@ -52,6 +56,7 @@ public class SearchController : BaseController
         _reviewSearchService = reviewSearchService;
         _questionSearchService = questionSearchService;
         _answerSearchService = answerSearchService;
+        _returnRequestSearchService = returnRequestSearchService;
     }
 
     [Authorize(Roles = "Admin")]
@@ -163,6 +168,17 @@ public class SearchController : BaseController
             request,
             GetCurrentUserId(),
             cancellationToken);
+
+        return Ok(result);
+    }
+    
+    [Authorize(Roles = "Admin")]
+    [HttpGet("return-requests")]
+    public async Task<IActionResult> SearchReturnRequests(
+        [FromQuery] ReturnRequestSearchRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _returnRequestSearchService.SearchAsync(request, cancellationToken);
 
         return Ok(result);
     }
