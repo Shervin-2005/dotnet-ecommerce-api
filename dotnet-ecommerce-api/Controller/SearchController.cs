@@ -1,11 +1,13 @@
 using System.Security.Claims;
 using Application.DTOs.Brand;
 using Application.DTOs.Category;
+using Application.DTOs.Order;
 using Application.DTOs.Product;
 using Application.DTOs.SearchTerm;
 using Application.DTOs.UserAndAuth;
 using Application.Interfaces.Brand;
 using Application.Interfaces.Category;
+using Application.Interfaces.Order;
 using Application.Interfaces.Product;
 using Application.Interfaces.SearchTerm;
 using Application.Interfaces.UserAndAuth;
@@ -22,18 +24,21 @@ public class SearchController : BaseController
     private readonly IUserSearchService _userSearchService;
     private readonly IBrandSearchService _brandSearchService;
     private readonly ICategorySearchService _categorySearchService;
+    private readonly IOrderSearchService _orderSearchService;
 
     public SearchController(ISearchTermService searchTermService,
         IProductSearchService productSearchService,
         IUserSearchService userSearchService,
         IBrandSearchService brandSearchService,
-        ICategorySearchService categorySearchService)
+        ICategorySearchService categorySearchService,
+        IOrderSearchService orderSearchService)
     {
         _searchTermService = searchTermService;
         _productSearchService = productSearchService;
         _userSearchService = userSearchService;
         _brandSearchService = brandSearchService;
         _categorySearchService = categorySearchService;
+        _orderSearchService = orderSearchService;
     }
 
     [Authorize(Roles = "Admin")]
@@ -94,6 +99,15 @@ public class SearchController : BaseController
     public async Task<IActionResult> SearchCategories([FromQuery] CategorySearchRequest request, CancellationToken cancellationToken)
     {
         var result = await _categorySearchService.SearchAsync(request, cancellationToken);
+
+        return Ok(result);
+    }
+    
+    [Authorize(Roles = "Admin")]
+    [HttpGet("orders")]
+    public async Task<IActionResult> SearchOrders([FromQuery] OrderSearchRequest request, CancellationToken cancellationToken)
+    {
+        var result = await _orderSearchService.SearchAsync(request, cancellationToken);
 
         return Ok(result);
     }

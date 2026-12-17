@@ -48,6 +48,7 @@ namespace Application.Interfaces.Common
         ICartRepository Carts { get; }
         ICartItemRepository CartItems { get; }
         IOrderRepository Orders { get; }
+        IOrderSearchRepository OrderSearches { get; }
         IPaymentRepository Payments { get; }
         IOfferCodeRepository OfferCodes { get; }
         ISupportConversationRepository SupportConversations { get; }

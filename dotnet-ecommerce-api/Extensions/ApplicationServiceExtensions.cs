@@ -48,6 +48,7 @@ public static class ApplicationServiceExtensions
         services.AddScoped<IReviewReactionService, ReviewReactionService>();
         services.AddScoped<ICartService, CartService>();
         services.AddScoped<IOrderService, OrderService>();
+        services.AddScoped<IOrderSearchService, OrderSearchService>();
         services.AddScoped<IOrderCleanupJob, OrderCleanupJob>();
         services.AddScoped<IPaymentService, PaymentService>();
         services.AddScoped<IOfferCodeService, OfferCodeService>();

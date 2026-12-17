@@ -70,6 +70,7 @@ namespace Infrastructure.Repositories.Common
         private ICartRepository? _carts;
         private ICartItemRepository? _cartItems;
         private IOrderRepository? _orders;
+        private IOrderSearchRepository? _orderSearches;
         private IPaymentRepository? _payments;
         private IOfferCodeRepository? _offerCodes;
         private ISupportConversationRepository _supportConversations;
@@ -122,6 +123,7 @@ namespace Infrastructure.Repositories.Common
         public ICartRepository Carts => _carts ??= new CartRepository(_context);
         public ICartItemRepository CartItems =>  _cartItems ??= new CartItemRepository(_context);
         public IOrderRepository Orders => _orders ??= new OrderRepository(_context);
+        public IOrderSearchRepository OrderSearches => _orderSearches ??= new OrderSearchRepository(_context);
         public IPaymentRepository Payments => _payments ??= new PaymentRepository(_context);
         public  IOfferCodeRepository OfferCodes => _offerCodes ??= new OfferCodeRepository(_context);
         public ISupportConversationRepository SupportConversations => _supportConversations ??= new SupportConversationRepository(_context);
