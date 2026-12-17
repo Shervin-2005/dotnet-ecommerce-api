@@ -33,6 +33,7 @@ public static class ApplicationServiceExtensions
         services.AddScoped<IProductService, ProductService>();
         services.AddScoped<IProductVariantService, ProductVariantService>();
         services.AddScoped<IProductTagService, ProductTagService>();
+        services.AddScoped<IProductTagSearchService, ProductTagSearchService>();
         services.AddScoped<IBrandService, BrandService>();
         services.AddScoped<IBrandGroupService, BrandGroupService>();
         services.AddScoped<IBrandSearchService, BrandSearchService>();
@@ -53,7 +54,7 @@ public static class ApplicationServiceExtensions
         services.AddScoped<IOrderCleanupJob, OrderCleanupJob>();
         services.AddScoped<IPaymentService, PaymentService>();
         services.AddScoped<IOfferCodeService, OfferCodeService>();
-        services.AddScoped<IOfferCodeSearchService, OfferCodeSearchService>();
+        services.AddScoped<IOfferCodeSearchService, OfferCodeSearchService>();  
         services.AddScoped<ISupportChatService, SupportChatService>();
         services.AddScoped<ISupportChatCleanupJob, SupportChatCleanupJob>();
         services.AddScoped<IFlashSaleService,  FlashSaleService>();

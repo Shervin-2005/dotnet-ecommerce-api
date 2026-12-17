@@ -32,6 +32,7 @@ namespace Application.Interfaces.Common
         IProductAttributeRepository ProductAttributes { get; }
         IProductAttributeValueRepository ProductAttributeValues { get; }
         IProductTagRepository ProductTags { get; }
+        IProductTagSearchRepository ProductTagSearches { get; }
         IProductSearchRepository ProductSearches { get; }
         IBrandRepository Brands { get; }
         IBrandGroupRepository BrandGroups { get; }

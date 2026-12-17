@@ -29,6 +29,7 @@ public class SearchController : BaseController
 {
     private readonly ISearchTermService _searchTermService;
     private readonly IProductSearchService _productSearchService;
+    private readonly IProductTagSearchService _productTagSearchService;
     private readonly IUserSearchService _userSearchService;
     private readonly IBrandSearchService _brandSearchService;
     private readonly ICategorySearchService _categorySearchService;
@@ -41,6 +42,7 @@ public class SearchController : BaseController
 
     public SearchController(ISearchTermService searchTermService,
         IProductSearchService productSearchService,
+        IProductTagSearchService productTagSearchService,
         IUserSearchService userSearchService,
         IBrandSearchService brandSearchService,
         ICategorySearchService categorySearchService,
@@ -62,6 +64,7 @@ public class SearchController : BaseController
         _answerSearchService = answerSearchService;
         _returnRequestSearchService = returnRequestSearchService;
         _offerCodeSearchService = offerCodeSearchService;
+        _productTagSearchService = productTagSearchService;
     }
 
     [Authorize(Roles = "Admin")]
@@ -104,6 +107,17 @@ public class SearchController : BaseController
     public async Task<IActionResult> Search([FromQuery] ProductSearchRequest request, CancellationToken cancellationToken)
     {
         var result = await _productSearchService.SearchAsync(request, cancellationToken);
+
+        return Ok(result);
+    }
+    
+    [Authorize(Roles = "Admin")]
+    [HttpGet("product-tags")]
+    public async Task<IActionResult> SearchProductTags(
+        [FromQuery] ProductTagSearchRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _productTagSearchService.SearchAsync(request, cancellationToken);
 
         return Ok(result);
     }
