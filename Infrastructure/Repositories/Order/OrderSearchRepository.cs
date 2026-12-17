@@ -28,6 +28,7 @@ public class OrderSearchRepository : IOrderSearchRepository
 
             query = query.Where(o =>
                 EF.Functions.ILike(o.OrderNumber, search, "\\") ||
+                EF.Functions.ILike(o.PostalCode, search, "\\") ||
                 EF.Functions.ILike(o.RecipientName, search, "\\") ||
                 EF.Functions.ILike(o.PhoneNumber, search, "\\") ||
                 EF.Functions.ILike(o.Province, search, "\\") ||
@@ -48,6 +49,15 @@ public class OrderSearchRepository : IOrderSearchRepository
 
             query = query.Where(o =>
                 EF.Functions.ILike(o.OrderNumber, orderNumber, "\\"));
+        }
+        
+        //Postcode fileter
+        if (!string.IsNullOrWhiteSpace(request.PostalCode))
+        {
+            var postalCode = $"%{EscapeLikePattern(request.PostalCode.Trim())}%";
+
+            query = query.Where(o =>
+                EF.Functions.ILike(o.PostalCode, postalCode, "\\"));
         }
 
         // Customer filter.

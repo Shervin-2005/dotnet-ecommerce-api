@@ -6,7 +6,8 @@ public class OrderSearchRequest
 {
     public string? Search { get; set; }
     public string? OrderNumber { get; set; }
-
+    public string? PostalCode { get; set; }
+    
     public int? UserId { get; set; }
 
     public OrderStatus? Status { get; set; }

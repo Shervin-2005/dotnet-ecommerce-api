@@ -18,6 +18,9 @@ public class OrderSearchRequestValidator : AbstractValidator<OrderSearchRequest>
 
         RuleFor(x => x.OrderNumber)
             .MaximumLength(30);
+        
+        RuleFor(x => x.PostalCode)
+            .MaximumLength(20);
 
         RuleFor(x => x.UserId)
             .GreaterThan(0)
