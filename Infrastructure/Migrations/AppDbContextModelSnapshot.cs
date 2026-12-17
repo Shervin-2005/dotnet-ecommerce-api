@@ -1557,7 +1557,7 @@ namespace Infrastructure.Migrations
                     b.HasIndex("ProductId", "UserId")
                         .IsUnique();
 
-                    b.ToTable("Review", t =>
+                    b.ToTable("Reviews", t =>
                         {
                             t.HasCheckConstraint("CK_ProductReview_Rating_Range", "\"Rating\" >= 1 AND \"Rating\" <= 5");
                         });

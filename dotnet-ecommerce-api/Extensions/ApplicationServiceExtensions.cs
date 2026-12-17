@@ -44,6 +44,7 @@ public static class ApplicationServiceExtensions
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<IUserAddressService, UserAddressService>();
         services.AddScoped<IReviewService, ReviewService>();
+        services.AddScoped<IReviewSearchService, ReviewSearchService>();
         services.AddScoped<IReviewReportService, ReviewReportService>();
         services.AddScoped<IReviewReactionService, ReviewReactionService>();
         services.AddScoped<ICartService, CartService>();

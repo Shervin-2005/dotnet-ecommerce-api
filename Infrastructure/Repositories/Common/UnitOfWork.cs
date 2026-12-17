@@ -65,6 +65,7 @@ namespace Infrastructure.Repositories.Common
         private IOtpVerificationRepository? _otpVerifications;
         private IRefreshTokenRepository? _refreshTokens;
         private IReviewRepository? _reviews;
+        private IReviewSearchRepository? _reviewSearches;
         private IReviewReportRepository? _reviewReports;
         private IReviewReactionRepository? _reviewReactions;
         private ICartRepository? _carts;
@@ -118,6 +119,7 @@ namespace Infrastructure.Repositories.Common
         public IOtpVerificationRepository OtpVerifications => _otpVerifications ??= new OtpVerificationRepository(_context);
         public IRefreshTokenRepository RefreshTokens => _refreshTokens ??= new RefreshTokenRepository(_context);
         public IReviewRepository Reviews => _reviews ??= new ReviewRepository(_context);
+        public IReviewSearchRepository ReviewSearches => _reviewSearches ??= new ReviewSearchRepository(_context);
         public IReviewReportRepository ReviewReports => _reviewReports ??= new ReviewReportRepository(_context);
         public IReviewReactionRepository  ReviewReactions => _reviewReactions ??= new ReviewReactionRepository(_context);
         public ICartRepository Carts => _carts ??= new CartRepository(_context);

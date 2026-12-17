@@ -43,6 +43,7 @@ namespace Application.Interfaces.Common
         IOtpVerificationRepository OtpVerifications { get; }
         IRefreshTokenRepository RefreshTokens {  get; }
         IReviewRepository Reviews { get; }
+        IReviewSearchRepository ReviewSearches { get; }
         IReviewReportRepository ReviewReports { get; }
         IReviewReactionRepository ReviewReactions { get; }
         ICartRepository Carts { get; }

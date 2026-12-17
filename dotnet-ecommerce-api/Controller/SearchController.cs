@@ -3,12 +3,14 @@ using Application.DTOs.Brand;
 using Application.DTOs.Category;
 using Application.DTOs.Order;
 using Application.DTOs.Product;
+using Application.DTOs.Review;
 using Application.DTOs.SearchTerm;
 using Application.DTOs.UserAndAuth;
 using Application.Interfaces.Brand;
 using Application.Interfaces.Category;
 using Application.Interfaces.Order;
 using Application.Interfaces.Product;
+using Application.Interfaces.Review;
 using Application.Interfaces.SearchTerm;
 using Application.Interfaces.UserAndAuth;
 using Domain.Exceptions;
@@ -25,13 +27,15 @@ public class SearchController : BaseController
     private readonly IBrandSearchService _brandSearchService;
     private readonly ICategorySearchService _categorySearchService;
     private readonly IOrderSearchService _orderSearchService;
+    private readonly IReviewSearchService _reviewSearchService;
 
     public SearchController(ISearchTermService searchTermService,
         IProductSearchService productSearchService,
         IUserSearchService userSearchService,
         IBrandSearchService brandSearchService,
         ICategorySearchService categorySearchService,
-        IOrderSearchService orderSearchService)
+        IOrderSearchService orderSearchService,
+        IReviewSearchService reviewSearchService)
     {
         _searchTermService = searchTermService;
         _productSearchService = productSearchService;
@@ -39,6 +43,7 @@ public class SearchController : BaseController
         _brandSearchService = brandSearchService;
         _categorySearchService = categorySearchService;
         _orderSearchService = orderSearchService;
+        _reviewSearchService = reviewSearchService;
     }
 
     [Authorize(Roles = "Admin")]
@@ -108,6 +113,20 @@ public class SearchController : BaseController
     public async Task<IActionResult> SearchOrders([FromQuery] OrderSearchRequest request, CancellationToken cancellationToken)
     {
         var result = await _orderSearchService.SearchAsync(request, cancellationToken);
+
+        return Ok(result);
+    }
+    
+    [Authorize(Roles = "Admin")]
+    [HttpGet("reviews")]
+    public async Task<IActionResult> SearchReviews(
+        [FromQuery] ReviewSearchRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _reviewSearchService.SearchAsync(
+            request,
+            GetCurrentUserId(),
+            cancellationToken);
 
         return Ok(result);
     }

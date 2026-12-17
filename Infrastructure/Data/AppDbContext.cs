@@ -32,6 +32,7 @@ namespace Infrastructure.Data
         public DbSet<FooterSettings> FooterSettings { get; set; } = null!;
         public DbSet<FooterBadge> FooterBadges { get; set; }
         public DbSet<FooterSocialLink> FooterSocialLinks { get; set; }
+        public DbSet<Review>  Reviews { get; set; }
         public DbSet<ReviewReport> ReviewReports { get; set; }
         public DbSet<ReviewReaction> ReviewReactions { get; set; }
         public DbSet<ProductQuestionReaction> ProductQuestionReactions => Set<ProductQuestionReaction>();
