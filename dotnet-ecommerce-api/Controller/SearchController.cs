@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Application.DTOs.Brand;
 using Application.DTOs.Category;
+using Application.DTOs.OfferCode;
 using Application.DTOs.Order;
 using Application.DTOs.Product;
 using Application.DTOs.ProductQuestionAndAnswer;
@@ -10,6 +11,7 @@ using Application.DTOs.SearchTerm;
 using Application.DTOs.UserAndAuth;
 using Application.Interfaces.Brand;
 using Application.Interfaces.Category;
+using Application.Interfaces.OfferCode;
 using Application.Interfaces.Order;
 using Application.Interfaces.Product;
 using Application.Interfaces.ProductQuestionAndAnswer;
@@ -35,6 +37,7 @@ public class SearchController : BaseController
     private readonly IQuestionSearchService _questionSearchService;
     private readonly IAnswerSearchService _answerSearchService;
     private readonly IReturnRequestSearchService _returnRequestSearchService;
+    private readonly IOfferCodeSearchService _offerCodeSearchService;
 
     public SearchController(ISearchTermService searchTermService,
         IProductSearchService productSearchService,
@@ -45,7 +48,8 @@ public class SearchController : BaseController
         IReviewSearchService reviewSearchService,
         IQuestionSearchService questionSearchService,
         IAnswerSearchService answerSearchService,
-        IReturnRequestSearchService returnRequestSearchService)
+        IReturnRequestSearchService returnRequestSearchService,
+        IOfferCodeSearchService offerCodeSearchService)
     {
         _searchTermService = searchTermService;
         _productSearchService = productSearchService;
@@ -57,6 +61,7 @@ public class SearchController : BaseController
         _questionSearchService = questionSearchService;
         _answerSearchService = answerSearchService;
         _returnRequestSearchService = returnRequestSearchService;
+        _offerCodeSearchService = offerCodeSearchService;
     }
 
     [Authorize(Roles = "Admin")]
@@ -179,6 +184,17 @@ public class SearchController : BaseController
         CancellationToken cancellationToken)
     {
         var result = await _returnRequestSearchService.SearchAsync(request, cancellationToken);
+
+        return Ok(result);
+    }
+    
+    [Authorize(Roles = "Admin")]
+    [HttpGet("offer-codes")]
+    public async Task<IActionResult> SearchOfferCodes(
+        [FromQuery] OfferCodeSearchRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _offerCodeSearchService.SearchAsync(request, cancellationToken);
 
         return Ok(result);
     }

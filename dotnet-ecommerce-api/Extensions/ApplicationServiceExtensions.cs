@@ -53,6 +53,7 @@ public static class ApplicationServiceExtensions
         services.AddScoped<IOrderCleanupJob, OrderCleanupJob>();
         services.AddScoped<IPaymentService, PaymentService>();
         services.AddScoped<IOfferCodeService, OfferCodeService>();
+        services.AddScoped<IOfferCodeSearchService, OfferCodeSearchService>();
         services.AddScoped<ISupportChatService, SupportChatService>();
         services.AddScoped<ISupportChatCleanupJob, SupportChatCleanupJob>();
         services.AddScoped<IFlashSaleService,  FlashSaleService>();

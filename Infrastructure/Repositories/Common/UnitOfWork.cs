@@ -74,6 +74,7 @@ namespace Infrastructure.Repositories.Common
         private IOrderSearchRepository? _orderSearches;
         private IPaymentRepository? _payments;
         private IOfferCodeRepository? _offerCodes;
+        private IOfferCodeSearchRepository? _offerCodeSearches;
         private ISupportConversationRepository _supportConversations;
         private  ISupportMessageRepository _supportMessages;
         private IFlashSaleRepository? _flashSales;
@@ -131,6 +132,7 @@ namespace Infrastructure.Repositories.Common
         public IOrderSearchRepository OrderSearches => _orderSearches ??= new OrderSearchRepository(_context);
         public IPaymentRepository Payments => _payments ??= new PaymentRepository(_context);
         public  IOfferCodeRepository OfferCodes => _offerCodes ??= new OfferCodeRepository(_context);
+        public IOfferCodeSearchRepository OfferCodeSearches => _offerCodeSearches ??= new OfferCodeSearchRepository(_context);
         public ISupportConversationRepository SupportConversations => _supportConversations ??= new SupportConversationRepository(_context);
         public ISupportMessageRepository SupportMessages => _supportMessages ??= new SupportMessageRepository(_context);
         public IFlashSaleRepository FlashSales => _flashSales ??= new FlashSaleRepository(_context);

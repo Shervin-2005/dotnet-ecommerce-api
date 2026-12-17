@@ -52,6 +52,7 @@ namespace Application.Interfaces.Common
         IOrderSearchRepository OrderSearches { get; }
         IPaymentRepository Payments { get; }
         IOfferCodeRepository OfferCodes { get; }
+        IOfferCodeSearchRepository OfferCodeSearches { get; }
         ISupportConversationRepository SupportConversations { get; }
         ISupportMessageRepository SupportMessages { get; }
         IFlashSaleRepository FlashSales { get; }
