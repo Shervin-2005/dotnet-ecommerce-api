@@ -62,7 +62,9 @@ public static class ApplicationServiceExtensions
         services.AddScoped<IFooterSocialLinkService, FooterSocialLinkService>();
         services.AddScoped<IProductQuestionAnswerService,  ProductQuestionAnswerService>();
         services.AddScoped<IProductQuestionService,  ProductQuestionService>();
+        services.AddScoped<IQuestionSearchService, QuestionSearchService>();
         services.AddScoped<IProductQuestionAnswerReactionService, ProductQuestionAnswerReactionService>();
+        services.AddScoped<IAnswerSearchService, AnswerSearchService>();
         services.AddScoped<IProductQuestionReactionService, ProductQuestionReactionService>();
         services.AddScoped<IFavoriteProductService, FavoriteProductService>();
         services.AddScoped<ISearchTermService, SearchTermService>();

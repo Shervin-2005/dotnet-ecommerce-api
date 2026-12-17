@@ -83,7 +83,9 @@ namespace Infrastructure.Repositories.Common
         private IFooterBadgeRepository? _footerBadges;
         private IFooterSocialLinkRepository? _footerSocialLinks;
         private IProductQuestionRepository? _productQuestions;
+        private IQuestionSearchRepository? _questionSearches;
         private IProductQuestionAnswerRepository? _productQuestionAnswers;
+        private IAnswerSearchRepository? _answerSearches;
         private IProductQuestionReactionRepository? _productQuestionReactions;
         private IProductQuestionAnswerReactionRepository? _productQuestionAnswerReactions;
         private IFavoriteProductRepository? _favoriteProducts;
@@ -137,7 +139,9 @@ namespace Infrastructure.Repositories.Common
         public IFooterBadgeRepository FooterBadges => _footerBadges ??= new FooterBadgeRepository(_context);
         public IFooterSocialLinkRepository FooterSocialLinks => _footerSocialLinks ??= new FooterSocialLinkRepository(_context);
         public IProductQuestionRepository ProductQuestions => _productQuestions ??= new ProductQuestionRepository(_context);
+        public IQuestionSearchRepository QuestionSearches => _questionSearches ??= new QuestionSearchRepository(_context);
         public IProductQuestionAnswerRepository ProductQuestionAnswers => _productQuestionAnswers ??= new ProductQuestionAnswerRepository(_context);
+        public IAnswerSearchRepository AnswerSearches => _answerSearches ??= new AnswerSearchRepository(_context);
         public IProductQuestionReactionRepository ProductQuestionReactions => _productQuestionReactions ??= new ProductQuestionReactionRepository(_context);
         public IProductQuestionAnswerReactionRepository ProductQuestionAnswerReactions => _productQuestionAnswerReactions ??= new ProductQuestionAnswerReactionRepository(_context);
         public IFavoriteProductRepository FavoriteProducts => _favoriteProducts ??= new FavoriteProductRepository(_context);

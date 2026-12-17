@@ -22,7 +22,7 @@ public class ProductQuestionAnswerReactionService : IProductQuestionAnswerReacti
         if (
             answer is null 
             || answer.ProductQuestion.Status != ProductQuestionAndAnswerStatus.Approved 
-            || answer.ProductQuestion.Status != ProductQuestionAndAnswerStatus.Approved)
+            || answer.Status != ProductQuestionAndAnswerStatus.Approved)
             return ReactionResult.NotFound;
         
 

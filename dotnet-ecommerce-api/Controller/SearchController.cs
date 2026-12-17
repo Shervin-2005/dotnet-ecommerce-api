@@ -3,6 +3,7 @@ using Application.DTOs.Brand;
 using Application.DTOs.Category;
 using Application.DTOs.Order;
 using Application.DTOs.Product;
+using Application.DTOs.ProductQuestionAndAnswer;
 using Application.DTOs.Review;
 using Application.DTOs.SearchTerm;
 using Application.DTOs.UserAndAuth;
@@ -10,6 +11,7 @@ using Application.Interfaces.Brand;
 using Application.Interfaces.Category;
 using Application.Interfaces.Order;
 using Application.Interfaces.Product;
+using Application.Interfaces.ProductQuestionAndAnswer;
 using Application.Interfaces.Review;
 using Application.Interfaces.SearchTerm;
 using Application.Interfaces.UserAndAuth;
@@ -28,6 +30,8 @@ public class SearchController : BaseController
     private readonly ICategorySearchService _categorySearchService;
     private readonly IOrderSearchService _orderSearchService;
     private readonly IReviewSearchService _reviewSearchService;
+    private readonly IQuestionSearchService _questionSearchService;
+    private readonly IAnswerSearchService _answerSearchService;
 
     public SearchController(ISearchTermService searchTermService,
         IProductSearchService productSearchService,
@@ -35,7 +39,9 @@ public class SearchController : BaseController
         IBrandSearchService brandSearchService,
         ICategorySearchService categorySearchService,
         IOrderSearchService orderSearchService,
-        IReviewSearchService reviewSearchService)
+        IReviewSearchService reviewSearchService,
+        IQuestionSearchService questionSearchService,
+        IAnswerSearchService answerSearchService)
     {
         _searchTermService = searchTermService;
         _productSearchService = productSearchService;
@@ -44,6 +50,8 @@ public class SearchController : BaseController
         _categorySearchService = categorySearchService;
         _orderSearchService = orderSearchService;
         _reviewSearchService = reviewSearchService;
+        _questionSearchService = questionSearchService;
+        _answerSearchService = answerSearchService;
     }
 
     [Authorize(Roles = "Admin")]
@@ -86,6 +94,34 @@ public class SearchController : BaseController
     public async Task<IActionResult> Search([FromQuery] ProductSearchRequest request, CancellationToken cancellationToken)
     {
         var result = await _productSearchService.SearchAsync(request, cancellationToken);
+
+        return Ok(result);
+    }
+    
+    [Authorize(Roles = "Admin")]
+    [HttpGet("questions")]
+    public async Task<IActionResult> SearchQuestions(
+        [FromQuery] QuestionSearchRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _questionSearchService.SearchAsync(
+            request,
+            GetCurrentUserId(),
+            cancellationToken);
+
+        return Ok(result);
+    }
+    
+    [Authorize(Roles = "Admin")]
+    [HttpGet("answers")]
+    public async Task<IActionResult> SearchAnswers(
+        [FromQuery] AnswerSearchRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _answerSearchService.SearchAsync(
+            request,
+            GetCurrentUserId(),
+            cancellationToken);
 
         return Ok(result);
     }

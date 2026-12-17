@@ -61,7 +61,9 @@ namespace Application.Interfaces.Common
         IFooterBadgeRepository FooterBadges { get; }
         IFooterSocialLinkRepository FooterSocialLinks { get; }
         IProductQuestionRepository ProductQuestions { get; }
+        IQuestionSearchRepository QuestionSearches { get; }
         IProductQuestionAnswerRepository ProductQuestionAnswers { get; }
+        IAnswerSearchRepository AnswerSearches { get; }
         IProductQuestionReactionRepository  ProductQuestionReactions { get; }
         IProductQuestionAnswerReactionRepository ProductQuestionAnswerReactions { get; }
         IFavoriteProductRepository FavoriteProducts { get; }
