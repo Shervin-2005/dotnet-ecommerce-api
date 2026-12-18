@@ -14,9 +14,9 @@ namespace Application.Interfaces.Review
         Task<Domain.Entities.Review?> GetByProductAndUserAsync(int productId, int userId);
         
         Task<List<Domain.Entities.Review>> GetByProductAsync(int productId);
-        
-        Task<Dictionary<int, (double AverageRating, int Count)>> GetRatingSummariesAsync(IEnumerable<int> productIds);
 
+        Task<Dictionary<int, (double AverageRating, int Count)>> GetRatingSummariesAsync(IEnumerable<int> productIds);
+        
         Task<Domain.Entities.Review?> GetByIdWithUserAsync(int reviewId);
     }
 }

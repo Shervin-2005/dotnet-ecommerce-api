@@ -11,7 +11,7 @@ public class ReviewReportDto
     public ReviewReportReason Reason { get; set; }
     public string? Description { get; set; }
     public ReviewReportStatus Status { get; set; }
-    public int ReportedReviewRating { get; set; }
+    public int? ReportedReviewRating { get; set; }
     public string? ReportedReviewComment { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? ResolvedAt { get; set; }

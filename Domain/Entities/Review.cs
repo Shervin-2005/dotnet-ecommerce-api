@@ -7,7 +7,7 @@ public class Review
     public int ProductReviewId { get; set; }
     public int ProductId { get; set; }
     public int UserId { get; set; }
-    public int Rating { get; set; }
+    public int? Rating { get; set; }
 
     public string Comment { get; set; } = null!;
     public ReviewStatus Status { get; set; } = ReviewStatus.Pending;

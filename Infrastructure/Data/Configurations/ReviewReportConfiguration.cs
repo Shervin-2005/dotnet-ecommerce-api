@@ -22,6 +22,7 @@ public class ReviewReportConfiguration : IEntityTypeConfiguration<ReviewReport>
             .HasMaxLength(500);
 
         builder.Property(r => r.ReportedReviewComment)
+            .IsRequired()
             .HasMaxLength(2000);
 
         builder.Property(r => r.CreatedAt)

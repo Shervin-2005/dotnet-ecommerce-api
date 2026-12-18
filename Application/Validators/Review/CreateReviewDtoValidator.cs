@@ -9,11 +9,10 @@ public class CreateReviewDtoValidator : AbstractValidator<CreateReviewDto>
     {
         RuleFor(x => x.Rating)
             .InclusiveBetween(1, 5)
-            .WithMessage("Rating must be between 1 and 5.");
+            .When(x => x.Rating.HasValue);
 
         RuleFor(x => x.Comment)
-            .MaximumLength(2000)
-            .WithMessage("Comment cannot be longer than 2000 characters.")
-            .When(x => x.Comment is not null);
+            .NotEmpty()
+            .MaximumLength(2000);
     }
 }

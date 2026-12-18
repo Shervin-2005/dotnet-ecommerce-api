@@ -20,7 +20,10 @@ namespace Application.Services
             _mapper = mapper;
         }
 
-        public async Task<PagedResult<ReviewDto>> GetAllAsync(PaginationRequest request, int? userId = null, CancellationToken cancellationToken = default)
+        public async Task<PagedResult<ReviewDto>> GetAllAsync(
+            PaginationRequest request,
+            int? userId = null,
+            CancellationToken cancellationToken = default)
         {
             var result = await _unitOfWork.Reviews.GetAllPagedAsync(request, cancellationToken);
 
@@ -36,15 +39,21 @@ namespace Application.Services
                 TotalCount = result.TotalCount
             };
         }
-        
-        public Task<PagedResult<ReviewDto>> GetAllPendingAsync(PaginationRequest request, CancellationToken cancellationToken = default)
+
+        public Task<PagedResult<ReviewDto>> GetAllPendingAsync(
+            PaginationRequest request,
+            CancellationToken cancellationToken = default)
         {
             return GetByStatusAsync(ReviewStatus.Pending, request, cancellationToken);
         }
 
-        public async Task<PagedResult<ReviewDto>> GetAllApprovedAsync(PaginationRequest request, int? userId = null, CancellationToken cancellationToken = default)
+        public async Task<PagedResult<ReviewDto>> GetAllApprovedAsync(
+            PaginationRequest request,
+            int? userId = null,
+            CancellationToken cancellationToken = default)
         {
-            var result = await _unitOfWork.Reviews.GetByStatusPagedAsync(ReviewStatus.Approved, request, cancellationToken);
+            var result = await _unitOfWork.Reviews.GetByStatusPagedAsync(
+                ReviewStatus.Approved, request, cancellationToken);
 
             var reviews = _mapper.Map<List<ReviewDto>>(result.Items);
 
@@ -59,28 +68,44 @@ namespace Application.Services
             };
         }
 
-        public Task<PagedResult<ReviewDto>> GetAllRejectedAsync(PaginationRequest request, CancellationToken cancellationToken = default)
+        public Task<PagedResult<ReviewDto>> GetAllRejectedAsync(
+            PaginationRequest request,
+            CancellationToken cancellationToken = default)
         {
             return GetByStatusAsync(ReviewStatus.Rejected, request, cancellationToken);
         }
-        
-        public async Task<IEnumerable<ReviewDto>> GetByProductAsync(int productId, int? userId = null)
+
+        public async Task<IEnumerable<ReviewDto>> GetByProductAsync(
+            int productId,
+            int? userId = null)
         {
             var reviews = await _unitOfWork.Reviews.GetByProductAsync(productId);
+
             var result = _mapper.Map<List<ReviewDto>>(reviews);
+
             await EnrichWithReactionsAsync(result, userId);
+
             return result;
         }
 
-        public async Task<ReviewDto> CreateAsync(int productId, int userId, CreateReviewDto dto)
+        public async Task<ReviewDto> CreateAsync(
+            int productId,
+            int userId,
+            CreateReviewDto dto)
         {
             var product = await _unitOfWork.Products.GetByIdAsync(productId);
+
             if (product is null)
                 throw new NotFoundException("Product not found.");
 
-            var existing = await _unitOfWork.Reviews.GetByProductAndUserAsync(productId, userId);
+            var existing = await _unitOfWork.Reviews.GetByProductAndUserAsync(
+                productId, userId);
+
             if (existing is not null)
                 throw new ConflictException("You have already reviewed this product.");
+
+            if (dto.Rating.HasValue)
+                await EnsureUserPurchasedProductAsync(userId, productId);
 
             var review = new Review
             {
@@ -92,25 +117,37 @@ namespace Application.Services
 
             await _unitOfWork.Reviews.AddAsync(review);
             await _unitOfWork.SaveChangesAsync();
-            
+
             review.User = await _unitOfWork.Users.GetByIdAsync(userId)
                 ?? throw new NotFoundException("User not found.");
 
             return _mapper.Map<ReviewDto>(review);
         }
 
-        public async Task<ReviewActionResult> UpdateAsync(int reviewId, int userId, UpdateReviewDto dto)
+        public async Task<ReviewActionResult> UpdateAsync(
+            int reviewId,
+            int userId,
+            UpdateReviewDto dto)
         {
             var review = await _unitOfWork.Reviews.GetByIdAsync(reviewId);
-            if (review is null) return ReviewActionResult.NotFound;
-            if (review.UserId != userId) return ReviewActionResult.Forbidden;
+
+            if (review is null)
+                return ReviewActionResult.NotFound;
+
+            if (review.UserId != userId)
+                return ReviewActionResult.Forbidden;
+
+            if (dto.Rating.HasValue)
+                await EnsureUserPurchasedProductAsync(userId, review.ProductId);
 
             review.Rating = dto.Rating;
             review.Comment = dto.Comment;
             review.UpdatedAt = DateTime.UtcNow;
 
             _unitOfWork.Reviews.Update(review);
+
             await _unitOfWork.SaveChangesAsync();
+
             return ReviewActionResult.Success;
         }
 
@@ -145,12 +182,12 @@ namespace Application.Services
 
             return ReviewActionResult.Success;
         }
-        
+
         public async Task<ReviewActionResult> ApproveAsync(int reviewId)
         {
             var review = await _unitOfWork.Reviews.GetByIdAsync(reviewId);
 
-            if (review == null)
+            if (review is null)
                 return ReviewActionResult.NotFound;
 
             if (review.Status != ReviewStatus.Pending)
@@ -165,12 +202,12 @@ namespace Application.Services
 
             return ReviewActionResult.Success;
         }
-        
+
         public async Task<ReviewActionResult> RejectAsync(int reviewId)
         {
             var review = await _unitOfWork.Reviews.GetByIdAsync(reviewId);
 
-            if (review == null)
+            if (review is null)
                 return ReviewActionResult.NotFound;
 
             if (review.Status != ReviewStatus.Pending)
@@ -185,10 +222,24 @@ namespace Application.Services
 
             return ReviewActionResult.Success;
         }
-        
-        private async Task<PagedResult<ReviewDto>> GetByStatusAsync(ReviewStatus status, PaginationRequest request, CancellationToken cancellationToken)
+
+        private async Task EnsureUserPurchasedProductAsync(int userId, int productId)
         {
-            var result = await _unitOfWork.Reviews.GetByStatusPagedAsync(status, request, cancellationToken);
+            var hasPurchased = await _unitOfWork.Orders.HasUserPurchasedProductAsync(
+                userId,
+                productId);
+
+            if (!hasPurchased)
+                throw new ForbiddenException("You must have received this product before rating it.");
+        }
+
+        private async Task<PagedResult<ReviewDto>> GetByStatusAsync(
+            ReviewStatus status,
+            PaginationRequest request,
+            CancellationToken cancellationToken)
+        {
+            var result = await _unitOfWork.Reviews.GetByStatusPagedAsync(
+                status, request, cancellationToken);
 
             return new PagedResult<ReviewDto>
             {
@@ -198,8 +249,10 @@ namespace Application.Services
                 TotalCount = result.TotalCount
             };
         }
-        
-        private async Task EnrichWithReactionsAsync(List<ReviewDto> reviews, int? userId)
+
+        private async Task EnrichWithReactionsAsync(
+            List<ReviewDto> reviews,
+            int? userId)
         {
             if (reviews.Count == 0)
                 return;
@@ -233,6 +286,5 @@ namespace Application.Services
                 }
             }
         }
-        
     }
 }

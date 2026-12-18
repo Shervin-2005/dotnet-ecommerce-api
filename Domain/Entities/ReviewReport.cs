@@ -10,8 +10,8 @@ public class ReviewReport
     public ReviewReportReason Reason { get; set; }
     public string? Description { get; set; }
     public ReviewReportStatus Status { get; set; } = ReviewReportStatus.Pending;
-    public int ReportedReviewRating { get; set; }
-    public string? ReportedReviewComment { get; set; }
+    public int? ReportedReviewRating { get; set; }
+    public string ReportedReviewComment { get; set; } = null!;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? ResolvedAt { get; set; }
     

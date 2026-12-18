@@ -1538,7 +1538,7 @@ namespace Infrastructure.Migrations
                     b.Property<int>("ProductId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("Rating")
+                    b.Property<int?>("Rating")
                         .HasColumnType("integer");
 
                     b.Property<int>("Status")
@@ -1559,7 +1559,7 @@ namespace Infrastructure.Migrations
 
                     b.ToTable("Reviews", t =>
                         {
-                            t.HasCheckConstraint("CK_ProductReview_Rating_Range", "\"Rating\" >= 1 AND \"Rating\" <= 5");
+                            t.HasCheckConstraint("CK_ProductReview_Rating_Range", "\"Rating\" IS NULL OR (\"Rating\" >= 1 AND \"Rating\" <= 5)");
                         });
                 });
 
@@ -1618,10 +1618,11 @@ namespace Infrastructure.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("ReportedReviewComment")
+                        .IsRequired()
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
 
-                    b.Property<int>("ReportedReviewRating")
+                    b.Property<int?>("ReportedReviewRating")
                         .HasColumnType("integer");
 
                     b.Property<int>("ReporterUserId")

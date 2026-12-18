@@ -75,31 +75,33 @@ namespace Infrastructure.Repositories.Review
 
         public async Task<List<Domain.Entities.Review>> GetByProductAsync(int productId) =>
             await _dbSet
-                .Where(r =>
-                    r.ProductId == productId &&
-                    r.Status == ReviewStatus.Approved)
+                .Where(r => r.ProductId == productId && r.Status == ReviewStatus.Approved)
                 .Include(r => r.User)
                 .OrderByDescending(r => r.CreatedAt)
                 .ToListAsync();
 
-        public async Task<Dictionary<int, (double AverageRating, int Count)>> GetRatingSummariesAsync(IEnumerable<int> productIds)
+        public async Task<Dictionary<int, (double AverageRating, int Count)>> GetRatingSummariesAsync(
+            IEnumerable<int> productIds)
         {
             var idList = productIds.ToList();
 
             var summaries = await _dbSet
                 .Where(r =>
                     idList.Contains(r.ProductId) &&
-                    r.Status == ReviewStatus.Approved)
+                    r.Status == ReviewStatus.Approved &&
+                    r.Rating.HasValue)
                 .GroupBy(r => r.ProductId)
                 .Select(g => new
                 {
                     ProductId = g.Key,
-                    Average = g.Average(r => r.Rating),
+                    Average = g.Average(r => r.Rating!.Value),
                     Count = g.Count()
                 })
                 .ToListAsync();
-            
-            return summaries.ToDictionary(s => s.ProductId, s => (s.Average, s.Count));
+
+            return summaries.ToDictionary(
+                s => s.ProductId,
+                s => (s.Average, s.Count));
         }
 
         public async Task<Domain.Entities.Review?> GetByIdWithUserAsync(int reviewId) =>

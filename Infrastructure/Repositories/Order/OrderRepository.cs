@@ -1,6 +1,7 @@
 using Application.DTOs.Common;
 using Application.Interfaces.Order;
 using Domain.Entities;
+using Domain.Enums;
 using Infrastructure.Data;
 using Infrastructure.Repositories.Common;
 using Microsoft.EntityFrameworkCore;
@@ -103,5 +104,14 @@ public class OrderRepository : GenericRepository<Domain.Entities.Order>, IOrderR
                 o.Status == Domain.Enums.OrderStatus.Pending &&
                 o.CreatedAt <= expirationTime)
             .ToListAsync();
+    }
+    
+    public async Task<bool> HasUserPurchasedProductAsync(int userId, int productId, CancellationToken cancellationToken = default)
+    {
+        return await _dbSet.AnyAsync(
+            o => o.UserId == userId &&
+                 o.Status == OrderStatus.Delivered &&
+                 o.Items.Any(i => i.ProductId == productId),
+            cancellationToken);
     }
 }
