@@ -1,6 +1,7 @@
 using Application.Jobs;
 using Hangfire;
 using Hangfire.PostgreSql;
+using dotnet_ecommerce_api.Security;
 
 namespace dotnet_ecommerce_api.Extensions;
 
@@ -11,7 +12,8 @@ public static class HangfireExtensions
         if (environment.IsEnvironment("Testing"))
             return services;
 
-        services.AddHangfire(config => config.UsePostgreSqlStorage(connectionString));
+        services.AddHangfire(config =>
+            config.UsePostgreSqlStorage(connectionString));
 
         services.AddHangfireServer();
 
@@ -23,11 +25,18 @@ public static class HangfireExtensions
         if (app.Environment.IsEnvironment("Testing"))
             return app;
 
-        app.UseHangfireDashboard();
+        app.UseHangfireDashboard("/hangfire", new DashboardOptions
+        {
+            Authorization =
+            [
+                new HangfireDashboardAuthorizationFilter()
+            ]
+        });
 
         using var scope = app.Services.CreateScope();
-        var recurringJobManager = scope.ServiceProvider
-            .GetRequiredService<IRecurringJobManager>();
+
+        var recurringJobManager =
+            scope.ServiceProvider.GetRequiredService<IRecurringJobManager>();
 
         recurringJobManager.AddOrUpdate<IOrderCleanupJob>(
             "cancel-expired-pending-orders",
