@@ -13,7 +13,9 @@ namespace dotnet_ecommerce_api.Extensions;
 
 public static class InfrastructureServiceExtensions
 {
-    public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddInfrastructureServices(
+        this IServiceCollection services,
+        IConfiguration configuration)
     {
         services.AddScoped<IImageStorageService, S3FileStorageService>();
         services.AddScoped<ISmsService, SmsService>();
@@ -21,27 +23,48 @@ public static class InfrastructureServiceExtensions
         services.AddScoped<ITokenService, TokenService>();
         services.AddScoped<IPaymentGateway, MockPaymentGateway>();
         services.AddScoped<IEmailSenderService, SmtpEmailSenderService>();
-        
+
+        // SMTP
         services.AddOptions<SmtpSettings>()
             .Bind(configuration.GetSection("SmtpSettings"))
             .ValidateDataAnnotations()
-            .ValidateOnStart();    
-        
+            .ValidateOnStart();
+
+        // Email OTP
         services.AddOptions<EmailOtpSettings>()
             .Bind(configuration.GetSection("EmailOtp"))
             .ValidateDataAnnotations()
             .ValidateOnStart();
-        
-        services.AddHttpClient();
 
-        services.Configure<S3Settings>(configuration.GetSection("ArvanStorage"));
-        services.Configure<SmsSettings>(configuration.GetSection("OTPOptions"));
-        services.Configure<SmtpSettings>(configuration.GetSection("SmtpSettings"));
+        // ArvanCloud S3 storage
+        services.AddOptions<S3Settings>()
+            .Bind(configuration.GetSection("ArvanStorage"))
+            .ValidateDataAnnotations()
+            .Validate(
+                settings =>
+                    Uri.TryCreate(
+                        settings.ServiceUrl,
+                        UriKind.Absolute,
+                        out var uri) &&
+                    uri.Scheme == Uri.UriSchemeHttps,
+                "Arvan Storage ServiceUrl must be a valid HTTPS URL.")
+            .ValidateOnStart();
+
+        // SMS provider
+        services.AddOptions<SmsSettings>()
+            .Bind(configuration.GetSection("OTPOptions"))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddHttpClient();
 
         services.AddSingleton<IAmazonS3>(sp =>
         {
             var settings = sp.GetRequiredService<IOptions<S3Settings>>().Value;
-            var credentials = new BasicAWSCredentials(settings.AccessKey, settings.SecretKey);
+
+            var credentials = new BasicAWSCredentials(
+                settings.AccessKey,
+                settings.SecretKey);
 
             var config = new AmazonS3Config
             {
