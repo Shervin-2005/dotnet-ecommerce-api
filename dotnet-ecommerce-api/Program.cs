@@ -6,6 +6,8 @@ using dotnet_ecommerce_api.Middleware;
 using dotnet_ecommerce_api.Services;
 using Serilog;
 
+//top-level statements(study topic for later)
+
 Log.Logger = new LoggerConfiguration().WriteTo.Console().CreateBootstrapLogger();
 
 try
@@ -23,7 +25,7 @@ try
     var connectionString =
         builder.Configuration.GetConnectionString("DefaultConnection")
         ?? throw new InvalidOperationException(
-            "DefaultConnection is not configured");
+            "DefaultConnection is not configured.");
 
     builder.Services
         .AddPersistence(builder.Configuration)
@@ -32,28 +34,21 @@ try
         .AddJwtAuthentication(builder.Configuration)
         .AddSwaggerDocumentation()
         .AddHangfireServices(connectionString, builder.Environment)
-        .AddObservability()
+        .AddObservability(builder.Configuration)
         .AddValidation();
 
-    // Controllers
     builder.Services.AddControllers();
-
-    // SignalR
     builder.Services.AddSignalR();
 
-    // CORS for React
-    builder.Services.AddReactCors();
+    builder.Services.AddReactCors(builder.Configuration);
 
-    // SignalR message notifications
     builder.Services.AddScoped<
         ISupportChatNotifier,
         SignalRSupportChatNotifier>();
 
-    // Error handling
     builder.Services.AddProblemDetails();
     builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
-    // AutoMapper
     builder.Services.AddAutoMapper(cfg =>
     {
         cfg.LicenseKey =
@@ -62,24 +57,22 @@ try
 
     var app = builder.Build();
 
-    // Background jobs
-    app.UseHangfireJobs();
-
-    // HTTP middleware and controller endpoints
     app.UseApplicationMiddleware();
 
-    // SignalR endpoint
+    app.UseHangfireJobs();
+
     app.MapHub<SupportChatHub>("/hubs/support-chat");
 
     app.Run();
-    
 }
 catch (Exception ex)
 {
     Log.Fatal(ex, "Application failed to start");
+    Environment.ExitCode = 1;
 }
 finally
 {
     Log.CloseAndFlush();
 }
+
 public partial class Program { }
