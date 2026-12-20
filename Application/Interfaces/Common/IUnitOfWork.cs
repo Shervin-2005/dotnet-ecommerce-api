@@ -42,6 +42,7 @@ namespace Application.Interfaces.Common
         IUserRepository Users {  get; }
         IUserAddressRepository UserAddresses { get; }
         IOtpVerificationRepository OtpVerifications { get; }
+        IEmailOtpVerificationRepository EmailOtpVerifications { get; }
         IRefreshTokenRepository RefreshTokens {  get; }
         IReviewRepository Reviews { get; }
         IReviewSearchRepository ReviewSearches { get; }

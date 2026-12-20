@@ -39,6 +39,13 @@ namespace Infrastructure.Repositories.UserAndAuth
         
         public async Task<User?> GetByPhoneNumberAsync(string phoneNumber) =>
             await _dbSet.FirstOrDefaultAsync(u => u.PhoneNumber == phoneNumber);
+
+
+        public async Task<bool> EmailExistsAsync(string email, int excludedUserId, CancellationToken cancellationToken = default)
+        {
+          return await _dbSet.IgnoreQueryFilters().AnyAsync(u => u.Email == email && u.UserId != excludedUserId, cancellationToken); 
+        }
+        
         
         public async Task<User?> GetDeletedUserByIdAsync(int userId) =>
             await _dbSet.IgnoreQueryFilters().FirstOrDefaultAsync(u => u.UserId == userId && u.IsDeleted);

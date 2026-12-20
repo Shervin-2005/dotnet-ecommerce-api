@@ -6,6 +6,7 @@
         Login,
         ChangePhoneNumber,
         AddPassword,
-        ForgotPassword
+        ForgotPassword,
+        ChangeEmail
     }
 }

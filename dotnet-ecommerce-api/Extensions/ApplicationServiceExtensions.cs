@@ -40,6 +40,7 @@ public static class ApplicationServiceExtensions
         services.AddScoped<ICategoryService, CategoryService>();
         services.AddScoped<ICategorySearchService, CategorySearchService>();
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IEmailVerificationService, EmailVerificationService>();
         services.AddScoped<IOtpService, OtpService>();
         services.AddScoped<IOtpCleanupJob, OtpCleanupJob>();
         services.AddScoped<IUserService, UserService>();

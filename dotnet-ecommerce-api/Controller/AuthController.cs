@@ -7,18 +7,24 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using System.Security.Claims;
 using Application.Interfaces.UserAndAuth;
+using Domain.Exceptions;
 
 namespace dotnet_ecommerce_api.Controller
 {
     public class AuthController : BaseController
     {
         private readonly IAuthService _authService;
+        private readonly IEmailVerificationService _emailVerificationService;
         private readonly JwtSettings _jwtSettings;
         private readonly ILogger<AuthController> _logger;
 
-        public AuthController(IAuthService authService, IOptions<JwtSettings> jwtSettings, ILogger<AuthController> logger)
+        public AuthController(IAuthService authService,
+            IEmailVerificationService  emailVerificationService,
+            IOptions<JwtSettings> jwtSettings,
+            ILogger<AuthController> logger)
         {
             _authService = authService;
+            _emailVerificationService = emailVerificationService;
             _jwtSettings = jwtSettings.Value;
             _logger = logger;
         }
@@ -122,6 +128,32 @@ namespace dotnet_ecommerce_api.Controller
             return Ok();
         }
 
+        [HttpPost("me/email/request")]
+        public async Task<IActionResult> RequestVerification([FromBody] RequestEmailVerificationDto dto, CancellationToken cancellationToken)
+        {
+            var userId = GetUserId();
+
+            await _emailVerificationService.RequestVerificationAsync(userId, dto, cancellationToken);
+
+            return Ok(new
+            {
+                message = "Verification code sent successfully."
+            });
+        }
+        
+        [HttpPost("me/email/verify")]
+        public async Task<IActionResult> VerifyEmail([FromBody] VerifyEmailDto dto, CancellationToken cancellationToken)
+        {
+            var userId = GetUserId();
+
+            await _emailVerificationService.VerifyEmailAsync(userId, dto, cancellationToken);
+
+            return Ok(new
+            {
+                message = "Email verified successfully."
+            });
+        }
+        
         [Authorize]
         [HttpPost("me/password/otp")]
         public async Task<IActionResult> RequestAddPasswordOtp()
@@ -283,7 +315,7 @@ namespace dotnet_ecommerce_api.Controller
             var value = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
             if (!int.TryParse(value, out var userId))
-                throw new UnauthorizedAccessException("Invalid user identity.");
+                throw new UnauthorizedException("Invalid user identity.");
 
             return userId;
         }

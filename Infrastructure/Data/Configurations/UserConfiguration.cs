@@ -24,6 +24,18 @@ namespace Infrastructure.Data.Configurations
             builder.HasIndex(u => u.PhoneNumber)
                 .IsUnique()
                 .HasFilter("\"IsDeleted\" = false");
+            
+            builder.Property(u => u.Email)
+                .HasMaxLength(254)
+                .IsRequired(false);
+
+            builder.HasIndex(u => u.Email)
+                .IsUnique()
+                .HasFilter("\"Email\" IS NOT NULL");
+
+            builder.Property(u => u.EmailConfirmed)
+                .IsRequired()
+                .HasDefaultValue(false);
 
             builder.Property(u => u.PasswordHash)
                 .HasMaxLength(500);
