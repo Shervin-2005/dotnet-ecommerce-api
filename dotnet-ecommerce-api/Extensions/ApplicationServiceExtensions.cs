@@ -79,12 +79,11 @@ public static class ApplicationServiceExtensions
         services.AddScoped<IFaqCategoryService, FaqCategoryService>();
         services.AddScoped<IFaqService, FaqService>();
         
-        services.AddOptions<DefaultImagesOptions>().BindConfiguration("DefaultImages")
-            .Validate(options => Uri.TryCreate(
-                                     options.Profile,
-                                     UriKind.Absolute,
-                                     out var uri) &&
-                                 uri.Scheme == Uri.UriSchemeHttps,
+        services.AddOptions<DefaultImagesOptions>()
+            .BindConfiguration("DefaultImages")
+            .Validate(options =>
+                    Uri.TryCreate(options.Profile, UriKind.Absolute, out var uri) &&
+                    uri.Scheme == Uri.UriSchemeHttps,
                 "The default profile image URL must be a valid HTTPS URL.")
             .ValidateOnStart();
         
