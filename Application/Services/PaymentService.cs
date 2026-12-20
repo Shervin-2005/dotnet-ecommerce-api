@@ -1,11 +1,10 @@
 using Application.DTOs.Payment;
-using Application.Interfaces;
 using Application.Interfaces.Common;
 using Application.Interfaces.Payment;
 using AutoMapper;
 using Domain.Entities;
 using Domain.Enums;
-using Microsoft.EntityFrameworkCore;
+using Domain.Exceptions;
 using Microsoft.Extensions.Logging;
 
 namespace Application.Services;
@@ -93,9 +92,10 @@ public class PaymentService : IPaymentService
         {
             await _unitOfWork.SaveChangesAsync();
         }
-        catch (DbUpdateConcurrencyException)
+        catch (ConcurrencyConflictException ex)
         {
             _logger.LogWarning(
+                ex,
                 "Concurrency conflict while processing payment for OrderId {OrderId}.",
                 orderId);
 

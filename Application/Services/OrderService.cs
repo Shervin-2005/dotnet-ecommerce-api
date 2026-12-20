@@ -8,7 +8,6 @@ using AutoMapper;
 using Domain.Entities;
 using Domain.Enums;
 using Domain.Exceptions;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace Application.Services;
@@ -231,6 +230,7 @@ public class OrderService : IOrderService
         
         order.Status = dto.Status;
         order.UpdatedAt = DateTime.UtcNow;
+        order.Version = Guid.NewGuid();
 
         _unitOfWork.Orders.Update(order);
         
@@ -238,7 +238,7 @@ public class OrderService : IOrderService
         {
             await _unitOfWork.SaveChangesAsync();
         }
-        catch (DbUpdateConcurrencyException ex)
+        catch (ConcurrencyConflictException ex)
         {
             _logger.LogWarning(
                 ex,
@@ -284,21 +284,22 @@ public class OrderService : IOrderService
 
             order.Status = OrderStatus.Cancelled;
             order.UpdatedAt = DateTime.UtcNow;
+            order.Version = Guid.NewGuid();
 
              _unitOfWork.Orders.Update(order);
             await _unitOfWork.SaveChangesAsync();
             
         }
-        catch (DbUpdateConcurrencyException ex)
+        catch (ConcurrencyConflictException ex)
         {
             _logger.LogWarning(
                 ex,
-                "Concurrency conflict while cancelling Order {OrderId} by UserId {UserId}.",
-                orderId,
-                userId);
+                "Concurrency conflict while updating Order {OrderId}.",
+                orderId);
 
             return OrderActionResult.InvalidStatusTransition;
         }
+        
         _logger.LogInformation(
             "Order {OrderId} was cancelled by user {UserId}.",
             orderId,
@@ -342,10 +343,9 @@ public class OrderService : IOrderService
             await _unitOfWork.SaveChangesAsync();
             
         }
-        catch (DbUpdateConcurrencyException ex)
+        catch (ConcurrencyConflictException ex)
         {
-                _logger.LogWarning(
-                    ex, "Concurrency conflict while cancelling expired orders.");
+            _logger.LogWarning(ex, "Concurrency conflict while cancelling expired pending orders.");
         }
     }
     

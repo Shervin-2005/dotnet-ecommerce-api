@@ -21,6 +21,7 @@ using Application.Interfaces.ReviewReport;
 using Application.Interfaces.SearchTerm;
 using Application.Interfaces.SupportChat;
 using Application.Interfaces.UserAndAuth;
+using Domain.Exceptions;
 using Infrastructure.Data;
 using Infrastructure.Repositories.Advertisement;
 using Infrastructure.Repositories.Brand;
@@ -42,6 +43,7 @@ using Infrastructure.Repositories.Review;
 using Infrastructure.Repositories.SearchTerm;
 using Infrastructure.Repositories.SupportChat;
 using Infrastructure.Repositories.UserAndAuth;
+using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Repositories.Common
 {
@@ -163,7 +165,18 @@ namespace Infrastructure.Repositories.Common
         public IFaqCategoryRepository FaqCategories => _faqCategories ??= new FaqCategoryRepository(_context);
         public IFaqRepository Faqs => _faqs??= new FaqRepository(_context);
 
-        public async Task<int> SaveChangesAsync() => await _context.SaveChangesAsync();
+        public async Task<int> SaveChangesAsync()
+        {
+            try
+            {
+                return await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException ex)
+            {
+                throw new ConcurrencyConflictException("A concurrency conflict occurred.", ex);
+            }
+        }     
+        
         public void Dispose() => _context.Dispose();
     }
 }
