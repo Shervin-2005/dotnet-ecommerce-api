@@ -1,5 +1,4 @@
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats;
+using ImageMagick;
 
 namespace dotnet_ecommerce_api.Validators;
 
@@ -7,83 +6,69 @@ public static class ImageFileValidator
 {
     public const long MaxFileSizeBytes = 5 * 1024 * 1024;
 
-    private static readonly HashSet<string> AllowedContentTypes =
-        new(StringComparer.OrdinalIgnoreCase)
-        {
-            "image/jpeg",
-            "image/png",
-            "image/webp",
-            "image/gif"
-        };
-
-    private static readonly HashSet<string> AllowedExtensions =
-        new(StringComparer.OrdinalIgnoreCase)
-        {
-            ".jpg",
-            ".jpeg",
-            ".png",
-            ".webp",
-            ".gif"
-        };
-
     private const int MaxImageDimension = 10_000;
     private const long MaxPixelCount = 40_000_000;
+
+    private static readonly Dictionary<string, (string MimeType, string[] Extensions)>
+        AllowedFormats = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Jpeg"] = ("image/jpeg", [".jpg", ".jpeg"]),
+            ["Jpg"] = ("image/jpeg", [".jpg", ".jpeg"]),
+            ["Png"] = ("image/png", [".png"]),
+            ["WebP"] = ("image/webp", [".webp"]),
+            ["Gif"] = ("image/gif", [".gif"])
+        };
 
     public static bool IsValid(IFormFile? file)
     {
         if (file is null || file.Length <= 0 || file.Length > MaxFileSizeBytes)
             return false;
         
-        if (!AllowedContentTypes.Contains(file.ContentType))
-            return false;
-
-        var extension = Path.GetExtension(file.FileName);
-
-        if (!AllowedExtensions.Contains(extension))
-            return false;
-
         try
         {
-            using var stream = file.OpenReadStream();
-            
-            var format = Image.DetectFormat(stream);
+            using var inputStream = file.OpenReadStream();
+            using var memoryStream = new MemoryStream();
 
-            if (format is null || !IsAllowedFormat(format))
+            inputStream.CopyTo(memoryStream);
+
+            var imageData = memoryStream.ToArray();
+
+            using var infoStream = new MemoryStream(imageData);
+            var info = new MagickImageInfo(infoStream);
+
+            var formatName = info.Format.ToString();
+
+            if (!AllowedFormats.TryGetValue(formatName, out var format))
                 return false;
 
-            // Check that the file's claimed MIME type matches its actual format.
-            if (!string.Equals(format.DefaultMimeType, file.ContentType, StringComparison.OrdinalIgnoreCase))
+            if (!string.Equals(format.MimeType, file.ContentType, StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            var extension = Path.GetExtension(file.FileName);
+
+            if (!format.Extensions.Contains(extension, StringComparer.OrdinalIgnoreCase))
                 return false;
             
-            stream.Position = 0;
-
-            // Inspect dimensions before fully decoding the image.
-            var info = Image.Identify(stream);
-
-            if (info is null ||
-                info.Width <= 0 ||
-                info.Height <= 0 ||
-                info.Width > MaxImageDimension ||
-                info.Height > MaxImageDimension ||
-                (long)info.Width * info.Height > MaxPixelCount)
+            if (!HasValidDimensions(info.Width, info.Height))
                 return false;
-            
-            stream.Position = 0;
 
-            // Fully decode the image to reject corrupted or invalid files.
-            using var image = Image.Load(stream);
+            using var imageStream = new MemoryStream(imageData);
+            using var images = new MagickImageCollection();
 
-            return image.Width == info.Width && image.Height == info.Height;
+            images.Read(imageStream);
+
+            if (images.Count == 0)
+                return false;
+
+            foreach (var image in images)
+            {
+                if (!HasValidDimensions(image.Width, image.Height))
+                    return false;
+            }
+
+            return true;
         }
-        catch (UnknownImageFormatException)
-        {
-            return false;
-        }
-        catch (InvalidImageContentException)
-        {
-            return false;
-        }
-        catch (NotSupportedException)
+        catch (MagickException)
         {
             return false;
         }
@@ -91,25 +76,14 @@ public static class ImageFileValidator
         {
             return false;
         }
+        catch (ArgumentException)
+        {
+            return false;
+        }
     }
 
-    private static bool IsAllowedFormat(IImageFormat format)
+    private static bool HasValidDimensions(uint width, uint height)
     {
-        return string.Equals(
-                   format.Name,
-                   "JPEG",
-                   StringComparison.OrdinalIgnoreCase)
-               || string.Equals(
-                   format.Name,
-                   "PNG",
-                   StringComparison.OrdinalIgnoreCase)
-               || string.Equals(
-                   format.Name,
-                   "WEBP",
-                   StringComparison.OrdinalIgnoreCase)
-               || string.Equals(
-                   format.Name,
-                   "GIF",
-                   StringComparison.OrdinalIgnoreCase);
+        return width > 0 && height > 0 && width <= MaxImageDimension && height <= MaxImageDimension && (long)width * height <= MaxPixelCount;
     }
 }
