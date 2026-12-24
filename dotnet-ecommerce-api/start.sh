@@ -4,6 +4,7 @@ set -e
 
 echo "Applying database migrations..."
 
+chmod +x ./efbundle
 ./efbundle
 
 echo "Database migrations completed successfully."
