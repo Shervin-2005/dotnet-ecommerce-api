@@ -16,4 +16,8 @@ public interface IEmailOtpVerificationRepository : IGenericRepository<EmailOtpVe
         int userId,
         OtpPurpose purpose,
         CancellationToken cancellationToken = default);
+    
+    Task<List<EmailOtpVerification>> GetOlderThanAsync(
+        DateTime dateTime,
+        CancellationToken cancellationToken = default);
 }

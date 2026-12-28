@@ -57,7 +57,7 @@ namespace Application.Services
 
         public async Task DeleteExpiredOtpsAsync()
         {
-            var expirationTime = DateTime.UtcNow.AddDays(-3);
+            var expirationTime = DateTime.UtcNow.AddDays(-7);
 
             var otps = await _unitOfWork.OtpVerifications
                 .GetOlderThanAsync(expirationTime);

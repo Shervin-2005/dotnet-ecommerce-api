@@ -39,4 +39,13 @@ public class EmailOtpVerificationRepository
             .OrderByDescending(x => x.CreatedAt)
             .ToListAsync(cancellationToken);
     }
+
+    public async Task<List<EmailOtpVerification>> GetOlderThanAsync(
+        DateTime dateTime,
+        CancellationToken cancellationToken = default)
+    {
+        return await _dbSet
+            .Where(x => x.CreatedAt < dateTime)
+            .ToListAsync(cancellationToken);
+    }
 }

@@ -142,6 +142,20 @@ public class EmailVerificationService : IEmailVerificationService
         await _unitOfWork.SaveChangesAsync();
     }
 
+    public async Task DeleteExpiredOtpsAsync()
+    {
+        var expirationTime = DateTime.UtcNow.AddDays(-7);
+
+        var otps = await _unitOfWork.EmailOtpVerifications.GetOlderThanAsync(expirationTime);
+
+        foreach (var otp in otps)
+        {
+            _unitOfWork.EmailOtpVerifications.Delete(otp);
+        }
+
+        await _unitOfWork.SaveChangesAsync();
+    }
+
     private string Hash(string code)
     {
         using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(_settings.HmacKey));
