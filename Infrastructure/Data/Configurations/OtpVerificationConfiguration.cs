@@ -13,6 +13,10 @@ namespace Infrastructure.Data.Configurations
             builder.Property(o => o.PhoneNumber)
                 .IsRequired()
                 .HasMaxLength(20);
+            
+            builder.Property(e => e.FailedAttempts)
+                .IsRequired()
+                .HasDefaultValue(0);
 
             builder.Property(o => o.CodeHash)
                 .IsRequired()

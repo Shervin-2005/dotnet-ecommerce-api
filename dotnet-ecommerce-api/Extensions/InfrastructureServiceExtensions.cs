@@ -35,6 +35,12 @@ public static class InfrastructureServiceExtensions
             .Bind(configuration.GetSection("EmailOtp"))
             .ValidateDataAnnotations()
             .ValidateOnStart();
+        
+        //SMS OTP
+        services.AddOptions<SmsOtpSettings>()
+            .Bind(configuration.GetSection("SmsOtp"))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
 
         // ArvanCloud S3 storage
         services.AddOptions<S3Settings>()
