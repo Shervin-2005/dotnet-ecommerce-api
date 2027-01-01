@@ -3,6 +3,7 @@ using Application.DTOs.UserAndAuth;
 using Application.Interfaces.Common;
 using Application.Interfaces.UserAndAuth;
 using AutoMapper;
+using Microsoft.Extensions.Logging;
 
 namespace Application.Services
 {
@@ -12,32 +13,44 @@ namespace Application.Services
         private readonly IMapper _mapper;
         private readonly IOtpService _otpService;
         private readonly IImageStorageService _imageStorageService;
+        private readonly ILogger<UserService> _logger;
 
-        public UserService(IUnitOfWork unitOfWork, IMapper mapper, IImageStorageService imageStorageService, IOtpService otpService)
+        public UserService(
+            IUnitOfWork unitOfWork,
+            IMapper mapper,
+            IImageStorageService imageStorageService,
+            IOtpService otpService,
+            ILogger<UserService> logger)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
             _imageStorageService = imageStorageService;
             _otpService = otpService;
+            _logger = logger;
         }
 
         public async Task<UserDto?> GetByIdAsync(int userId)
         {
             var user = await _unitOfWork.Users.GetByIdAsync(userId);
+
             return user is null ? null : _mapper.Map<UserDto>(user);
         }
 
         public async Task<bool> SoftDeleteAsync(int userId)
         {
             var user = await _unitOfWork.Users.GetByIdAsync(userId);
-            if (user is null) return false;
+
+            if (user is null)
+                return false;
 
             user.IsDeleted = true;
             user.DeletedAt = DateTime.UtcNow;
 
             _unitOfWork.Users.Update(user);
+
             await _unitOfWork.RefreshTokens.RevokeAllForUserAsync(userId);
             await _unitOfWork.SaveChangesAsync();
+
             return true;
         }
 
@@ -45,11 +58,9 @@ namespace Application.Services
         {
             var result = await _unitOfWork.Users.GetAllDeletedUsersPagedAsync(request, cancellationToken);
 
-            var users = _mapper.Map<List<UserDto>>(result.Items);
-
             return new PagedResult<UserDto>
             {
-                Items = users,
+                Items = _mapper.Map<List<UserDto>>(result.Items),
                 Page = result.Page,
                 PageSize = result.PageSize,
                 TotalCount = result.TotalCount
@@ -60,11 +71,9 @@ namespace Application.Services
         {
             var result = await _unitOfWork.Users.GetAllActiveUsersPagedAsync(request, cancellationToken);
 
-            var users = _mapper.Map<List<UserDto>>(result.Items);
-
             return new PagedResult<UserDto>
             {
-                Items = users,
+                Items = _mapper.Map<List<UserDto>>(result.Items),
                 Page = result.Page,
                 PageSize = result.PageSize,
                 TotalCount = result.TotalCount
@@ -75,16 +84,15 @@ namespace Application.Services
         {
             var result = await _unitOfWork.Users.GetAllUsersPagedAsync(request, cancellationToken);
 
-            var users = _mapper.Map<List<UserDto>>(result.Items);
-
             return new PagedResult<UserDto>
             {
-                Items = users,
+                Items = _mapper.Map<List<UserDto>>(result.Items),
                 Page = result.Page,
                 PageSize = result.PageSize,
                 TotalCount = result.TotalCount
             };
         }
+
         public async Task<bool> RestoreUserAsync(int userId)
         {
             var user = await _unitOfWork.Users.GetDeletedUserByIdAsync(userId);
@@ -104,46 +112,75 @@ namespace Application.Services
 
         public async Task<bool> UpdateProfileAsync(int userId, UpdateUserDto dto)
         {
-            string profileUrl = "";
+            string? uploadedProfileUrl = null;
+            string? oldProfileUrl = null;
+            var databaseSaved = false;
+
             try
             {
                 var user = await _unitOfWork.Users.GetByIdAsync(userId);
-                if (user is null) return false;
 
-                var oldProfileUrl = user.ProfileUrl;
-                var imageProvided = dto.Image is not null;
+                if (user is null)
+                    return false;
 
-                if (imageProvided)
+                oldProfileUrl = user.ProfileUrl;
+
+                if (dto.Image is not null)
                 {
                     var extension = Path.GetExtension(dto.ImageName);
-                    var imageName = $"profile{extension}";
+                    var imageName = $"profile-{Guid.NewGuid():N}{extension}";
 
-                    profileUrl = await _imageStorageService.UploadAsync(dto.Image!, $"User/{user.ImageFolderId}/images",
-                                                                          imageName, dto.ContentType!);
-                    user.ProfileUrl = profileUrl;
+                    uploadedProfileUrl = await _imageStorageService.UploadAsync(
+                        dto.Image,
+                        $"User/{user.ImageFolderId}/images",
+                        imageName,
+                        dto.ContentType!);
+
+                    user.ProfileUrl = uploadedProfileUrl;
                 }
 
-                if (dto.FirstName is not null) user.FirstName = dto.FirstName;
-                if (dto.LastName is not null) user.LastName = dto.LastName;
+                if (dto.FirstName is not null)
+                    user.FirstName = dto.FirstName;
+
+                if (dto.LastName is not null)
+                    user.LastName = dto.LastName;
 
                 user.UpdatedAt = DateTime.UtcNow;
 
                 _unitOfWork.Users.Update(user);
                 await _unitOfWork.SaveChangesAsync();
 
-                if (imageProvided && !string.Equals(oldProfileUrl, profileUrl, StringComparison.OrdinalIgnoreCase))
+                databaseSaved = true;
+
+                if (!string.IsNullOrEmpty(uploadedProfileUrl) &&
+                    !string.IsNullOrEmpty(oldProfileUrl) &&
+                    !string.Equals(oldProfileUrl, uploadedProfileUrl, StringComparison.OrdinalIgnoreCase))
                 {
-                    await _imageStorageService.DeleteAsync(oldProfileUrl);
+                    await TryDeleteImageAsync(oldProfileUrl);
                 }
+
                 return true;
             }
             catch
             {
-                if (!string.IsNullOrEmpty(profileUrl))
+                if (!databaseSaved && !string.IsNullOrEmpty(uploadedProfileUrl))
                 {
-                    await _imageStorageService.DeleteAsync(profileUrl);
+                    await TryDeleteImageAsync(uploadedProfileUrl);
                 }
+
                 throw;
+            }
+        }
+
+        private async Task TryDeleteImageAsync(string imageUrl)
+        {
+            try
+            {
+                await _imageStorageService.DeleteAsync(imageUrl);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to delete user profile image: {ImageUrl}", imageUrl);
             }
         }
     }
