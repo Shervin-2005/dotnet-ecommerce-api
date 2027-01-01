@@ -6,6 +6,7 @@ using AutoMapper;
 using Domain.Entities;
 using Domain.Enums;
 using Domain.Exceptions;
+using Microsoft.Extensions.Logging;
 
 namespace Application.Services;
 
@@ -14,12 +15,18 @@ public class ReturnService : IReturnService
     private readonly IUnitOfWork _unitOfWork;
     private readonly IImageStorageService _imageStorageService;
     private readonly IMapper _mapper;
+    private readonly ILogger<ReturnService> _logger;
 
-    public ReturnService(IUnitOfWork unitOfWork, IImageStorageService imageStorageService, IMapper mapper)
+    public ReturnService(
+        IUnitOfWork unitOfWork,
+        IImageStorageService imageStorageService,
+        IMapper mapper,
+        ILogger<ReturnService> logger)
     {
         _unitOfWork = unitOfWork;
         _imageStorageService = imageStorageService;
         _mapper = mapper;
+        _logger = logger;
     }
 
     public async Task<IReadOnlyList<ReturnRequestDto>> GetMyReturnsAsync(int userId)
@@ -28,7 +35,7 @@ public class ReturnService : IReturnService
 
         return _mapper.Map<IReadOnlyList<ReturnRequestDto>>(returns);
     }
-    
+
     public async Task<ReturnRequestDto> GetMyReturnByIdAsync(int userId, int returnRequestId)
     {
         var returnRequest = await _unitOfWork.ReturnRequests.GetByIdWithDetailsAsync(returnRequestId);
@@ -63,7 +70,7 @@ public class ReturnService : IReturnService
             TotalCount = result.TotalCount
         };
     }
-    
+
     public async Task<ReturnRequestDto> GetByIdAsync(int returnRequestId)
     {
         var returnRequest = await _unitOfWork.ReturnRequests.GetByIdWithDetailsAsync(returnRequestId);
@@ -73,7 +80,7 @@ public class ReturnService : IReturnService
 
         return _mapper.Map<ReturnRequestDto>(returnRequest);
     }
-    
+
     public async Task ApproveAsync(int returnRequestId, string? adminNote)
     {
         var returnRequest = await _unitOfWork.ReturnRequests.GetByIdWithDetailsAsync(returnRequestId);
@@ -92,7 +99,7 @@ public class ReturnService : IReturnService
 
         await _unitOfWork.SaveChangesAsync();
     }
-    
+
     public async Task RejectAsync(int returnRequestId, string adminNote)
     {
         var returnRequest = await _unitOfWork.ReturnRequests.GetByIdWithDetailsAsync(returnRequestId);
@@ -113,7 +120,7 @@ public class ReturnService : IReturnService
 
         await _unitOfWork.SaveChangesAsync();
     }
-    
+
     public async Task CancelAsync(int userId, int returnRequestId)
     {
         var returnRequest = await _unitOfWork.ReturnRequests.GetByIdWithDetailsAsync(returnRequestId);
@@ -135,7 +142,7 @@ public class ReturnService : IReturnService
     {
         var returnRequest = await _unitOfWork.ReturnRequests.GetByIdWithDetailsAsync(returnRequestId);
 
-        if (returnRequest is null)
+        if (returnRequest is null) 
             throw new NotFoundException("Return request not found.");
 
         if (returnRequest.Status != ReturnStatus.Approved)
@@ -147,7 +154,7 @@ public class ReturnService : IReturnService
 
         await _unitOfWork.SaveChangesAsync();
     }
-    
+
     public async Task MarkAsReceivedAsync(int returnRequestId)
     {
         var returnRequest = await _unitOfWork.ReturnRequests.GetByIdWithDetailsAsync(returnRequestId);
@@ -165,7 +172,7 @@ public class ReturnService : IReturnService
 
         await _unitOfWork.SaveChangesAsync();
     }
-    
+
     public async Task MarkAsRefundedAsync(int returnRequestId)
     {
         var returnRequest = await _unitOfWork.ReturnRequests.GetByIdWithDetailsAsync(returnRequestId);
@@ -187,7 +194,7 @@ public class ReturnService : IReturnService
 
         await _unitOfWork.SaveChangesAsync();
     }
-    
+
     public async Task CompleteInspectionAsync(int returnRequestId, List<InspectReturnItemDto> items, string? adminNote)
     {
         var returnRequest = await _unitOfWork.ReturnRequests.GetByIdWithDetailsAsync(returnRequestId);
@@ -202,19 +209,27 @@ public class ReturnService : IReturnService
             throw new BadRequestException("At least one inspection result is required.");
 
         if (items.Select(x => x.ReturnRequestItemId).Distinct().Count() != items.Count)
+        {
             throw new BadRequestException("Duplicate return items are not allowed.");
-        
+        }
+
         if (items.Count != returnRequest.Items.Count ||
-            returnRequest.Items.Any(x => !items.Any(i => i.ReturnRequestItemId == x.Id)))
+            returnRequest.Items.Any(
+                x => !items.Any(i => i.ReturnRequestItemId == x.Id)))
+        {
             throw new BadRequestException("Inspection results must be provided for every returned item.");
-        
+        }
+
         foreach (var inspection in items)
         {
-            var returnItem = returnRequest.Items.First(x => x.Id == inspection.ReturnRequestItemId);
+            var returnItem = returnRequest.Items
+                .First(x => x.Id == inspection.ReturnRequestItemId);
 
             if (inspection.RefundAmount < 0 || inspection.RefundAmount > returnItem.RefundAmount)
+            {
                 throw new BadRequestException($"Invalid refund amount for return item {returnItem.Id}.");
-            
+            }
+
             returnItem.RefundAmount = inspection.RefundAmount;
             returnItem.IsRestockable = inspection.IsRestockable;
 
@@ -228,7 +243,7 @@ public class ReturnService : IReturnService
 
         await _unitOfWork.SaveChangesAsync();
     }
-    
+
     public async Task CompleteAsync(int returnRequestId)
     {
         var returnRequest = await _unitOfWork.ReturnRequests.GetByIdWithDetailsAsync(returnRequestId);
@@ -252,7 +267,7 @@ public class ReturnService : IReturnService
             {
                 product = await _unitOfWork.Products.GetByIdWithVariantsAsync(orderItem.ProductId);
 
-                if (product is null)
+                if (product is null) 
                     throw new NotFoundException($"Product with ID {orderItem.ProductId} not found.");
 
                 products.Add(product.ProductId, product);
@@ -260,9 +275,7 @@ public class ReturnService : IReturnService
 
             if (orderItem.ProductVariantId.HasValue)
             {
-                var variant = product.Variants.FirstOrDefault(
-                    x => x.ProductVariantId == orderItem.ProductVariantId.Value);
-
+                var variant = product.Variants.FirstOrDefault(x => x.ProductVariantId == orderItem.ProductVariantId.Value);
                 if (variant is null)
                     throw new NotFoundException("Product variant not found.");
 
@@ -281,102 +294,121 @@ public class ReturnService : IReturnService
 
         await _unitOfWork.SaveChangesAsync();
     }
-    
-   public async Task<ReturnRequestDto> CreateAsync(int userId, CreateReturnRequestDto dto)
-{
-    var order = await _unitOfWork.Orders.GetByIdWithItemsAsync(dto.OrderId);
 
-    if (order is null || order.UserId != userId)
-        throw new NotFoundException("Order not found.");
-
-    if (order.Status != OrderStatus.Delivered)
-        throw new BadRequestException("Only delivered orders can be returned.");
-
-    var returnRequest = new ReturnRequest
+    public async Task<ReturnRequestDto> CreateAsync(int userId, CreateReturnRequestDto dto)
     {
-        ReturnNumber = $"RET-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}",
-        OrderId = order.OrderId,
-        UserId = userId,
-        Status = ReturnStatus.Requested,
-        RequestedAt = DateTime.UtcNow,
-        ImageFolderId = Guid.NewGuid()
-    };
+        var order = await _unitOfWork.Orders.GetByIdWithItemsAsync(dto.OrderId);
 
-    foreach (var itemDto in dto.Items)
-    {
-        var orderItem = order.Items.FirstOrDefault(x => x.OrderItemId == itemDto.OrderItemId);
+        if (order is null || order.UserId != userId)
+            throw new NotFoundException("Order not found.");
 
-        if (orderItem is null)
-            throw new BadRequestException("One or more items do not belong to this order.");
+        if (order.Status != OrderStatus.Delivered)
+            throw new BadRequestException("Only delivered orders can be returned.");
 
-        var alreadyReturned = await _unitOfWork.ReturnRequests.GetReservedOrReturnedQuantityAsync(orderItem.OrderItemId);
-
-        var remainingQuantity = orderItem.Quantity - alreadyReturned;
-
-        if (itemDto.Quantity > remainingQuantity)
-            throw new BadRequestException($"Only {remainingQuantity} units can be returned for {orderItem.ProductName}.");
-
-        returnRequest.Items.Add(new ReturnRequestItem
+        var returnRequest = new ReturnRequest
         {
-            OrderItemId = orderItem.OrderItemId,
-            Quantity = itemDto.Quantity,
-            Reason = itemDto.Reason,
-            Description = itemDto.Description,
-            RefundAmount = orderItem.UnitPrice * itemDto.Quantity
-        });
-    }
+            ReturnNumber = $"RET-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}",
+            OrderId = order.OrderId,
+            UserId = userId,
+            Status = ReturnStatus.Requested,
+            RequestedAt = DateTime.UtcNow, 
+            ImageFolderId = Guid.NewGuid()
+        };
 
-    var uploadedImageUrls = new List<string>();
-
-    try
-    {
         foreach (var itemDto in dto.Items)
         {
-            var requestItem = returnRequest.Items.First(x => x.OrderItemId == itemDto.OrderItemId);
+            var orderItem = order.Items
+                .FirstOrDefault(x => x.OrderItemId == itemDto.OrderItemId);
 
-            var displayOrder = 1;
+            if (orderItem is null)
+                throw new BadRequestException("One or more items do not belong to this order.");
 
-            foreach (var image in itemDto.Images)
+            var alreadyReturned = await _unitOfWork.ReturnRequests.GetReservedOrReturnedQuantityAsync(orderItem.OrderItemId);
+
+            var remainingQuantity = orderItem.Quantity - alreadyReturned;
+
+            if (itemDto.Quantity > remainingQuantity)
             {
-                var extension = Path.GetExtension(image.ImageName);
-                var fileName = $"{displayOrder}{extension}";
-
-                if (image.Image.CanSeek)
-                    image.Image.Position = 0;
-
-                var imageUrl = await _imageStorageService.UploadAsync(
-                    image.Image,
-                    $"ReturnRequests/{returnRequest.ImageFolderId}/{requestItem.OrderItemId}",                    fileName,
-                    image.ContentType);
-
-                uploadedImageUrls.Add(imageUrl);
-
-                requestItem.Images.Add(new ReturnRequestImage
-                {
-                    ImageUrl = imageUrl,
-                    UploadedAt = DateTime.UtcNow
-                });
-
-                displayOrder++;
+                throw new BadRequestException($"Only {remainingQuantity} units can be returned for {orderItem.ProductName}.");
             }
+
+            returnRequest.Items.Add(new ReturnRequestItem
+            {
+                OrderItemId = orderItem.OrderItemId,
+                Quantity = itemDto.Quantity,
+                Reason = itemDto.Reason,
+                Description = itemDto.Description,
+                RefundAmount = orderItem.UnitPrice * itemDto.Quantity
+            });
         }
 
-        await _unitOfWork.ReturnRequests.AddAsync(returnRequest);
-        await _unitOfWork.SaveChangesAsync();
+        var uploadedImageUrls = new List<string>();
+        var databaseSaved = false;
 
-        var savedRequest = await _unitOfWork.ReturnRequests
-            .GetByIdWithDetailsAsync(returnRequest.Id);
+        try
+        {
+            foreach (var itemDto in dto.Items)
+            {
+                var requestItem = returnRequest.Items.First(x => x.OrderItemId == itemDto.OrderItemId);
 
-        return _mapper.Map<ReturnRequestDto>(savedRequest);
+                foreach (var image in itemDto.Images)
+                {
+                    var extension = Path.GetExtension(image.ImageName);
+
+                    var fileName = $"image-{Guid.NewGuid():N}{extension}";
+
+                    if (image.Image.CanSeek) 
+                        image.Image.Position = 0;
+
+                    var imageUrl = await _imageStorageService.UploadAsync(
+                        image.Image,
+                        $"ReturnRequests/{returnRequest.ImageFolderId}/{requestItem.OrderItemId}",
+                        fileName,
+                        image.ContentType);
+
+                    uploadedImageUrls.Add(imageUrl);
+
+                    requestItem.Images.Add(new ReturnRequestImage
+                    {
+                        ImageUrl = imageUrl,
+                        UploadedAt = DateTime.UtcNow
+                    });
+                }
+            }
+
+            await _unitOfWork.ReturnRequests.AddAsync(returnRequest);
+            await _unitOfWork.SaveChangesAsync();
+
+            databaseSaved = true;
+
+            var savedRequest = await _unitOfWork.ReturnRequests.GetByIdWithDetailsAsync(returnRequest.Id);
+
+            return _mapper.Map<ReturnRequestDto>(savedRequest);
+        }
+        catch
+        {
+            // Only delete uploaded images if database persistence failed.
+            if (!databaseSaved)
+            {
+                foreach (var imageUrl in uploadedImageUrls)
+                {
+                    await TryDeleteImageAsync(imageUrl);
+                }
+            }
+
+            throw;
+        }
     }
-    catch
+
+    private async Task TryDeleteImageAsync(string imageUrl)
     {
-        foreach (var imageUrl in uploadedImageUrls)
+        try
         {
             await _imageStorageService.DeleteAsync(imageUrl);
         }
-
-        throw;
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to delete return request image: {ImageUrl}", imageUrl);
+        }
     }
-}
 }
