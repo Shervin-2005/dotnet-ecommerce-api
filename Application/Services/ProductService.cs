@@ -1,11 +1,11 @@
 ﻿using Application.DTOs.Common;
 using Application.DTOs.Product;
-using Application.Interfaces;
 using Application.Interfaces.Common;
 using Application.Interfaces.Product;
 using AutoMapper;
 using Domain.Entities;
 using Domain.Exceptions;
+using Microsoft.Extensions.Logging;
 
 namespace Application.Services
 {
@@ -14,38 +14,48 @@ namespace Application.Services
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
         private readonly IImageStorageService _imageStorageService;
+        private readonly ILogger<ProductService> _logger;
 
-        public ProductService(IUnitOfWork unitOfWork, IMapper mapper, IImageStorageService imageStorageService)
+        public ProductService(
+            IUnitOfWork unitOfWork,
+            IMapper mapper,
+            IImageStorageService imageStorageService,
+            ILogger<ProductService> logger)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
             _imageStorageService = imageStorageService;
+            _logger = logger;
         }
 
         public async Task<ProductDto> CreateAsync(CreateProductDto dto)
         {
-            var ImageUrls = new List<string>();
+            var uploadedImageUrls = new List<string>();
+            var productSaved = false;
 
             try
             {
                 var product = _mapper.Map<Product>(dto);
-                
+
                 await AssignTagsAsync(product, dto.TagIds);
 
-                var sale = SalePricingHelper.Configure(dto.OriginalPrice, dto.SalePrice, dto.SaleDurationMinutes);
+                var sale = SalePricingHelper.Configure(
+                    dto.OriginalPrice,
+                    dto.SalePrice,
+                    dto.SaleDurationMinutes);
 
                 product.SalePrice = sale.SalePrice;
                 product.SaleStartAt = sale.SaleStartAt;
                 product.SaleEndAt = sale.SaleEndAt;
-                
+
                 product.ImageFolderId = Guid.NewGuid();
-                int displayOrder = 1;
+
+                var displayOrder = 1;
 
                 foreach (var image in dto.Images)
                 {
                     var extension = Path.GetExtension(image.ImageName);
-
-                    var fileName = $"{displayOrder}{extension}";
+                    var fileName = $"{Guid.NewGuid():N}{extension}";
 
                     var imageUrl = await _imageStorageService.UploadAsync(
                         image.Image,
@@ -53,7 +63,7 @@ namespace Application.Services
                         fileName,
                         image.ContentType);
 
-                    ImageUrls.Add(imageUrl);
+                    uploadedImageUrls.Add(imageUrl);
 
                     product.Images.Add(new ProductImage
                     {
@@ -64,39 +74,53 @@ namespace Application.Services
 
                     displayOrder++;
                 }
+
                 await _unitOfWork.Products.AddAsync(product);
 
                 await _unitOfWork.SaveChangesAsync();
-                
+
+                productSaved = true;
+
                 var createdProduct = await _unitOfWork.Products.GetWithDetailsAsync(
                     product.ProductId);
-                
+
                 return _mapper.Map<ProductDto>(createdProduct);
             }
             catch
             {
-                foreach (var imageUrl in ImageUrls)
+                if (!productSaved)
                 {
-                    await _imageStorageService.DeleteAsync(imageUrl);
-
+                    foreach (var imageUrl in uploadedImageUrls)
+                    {
+                        await TryDeleteImageAsync(imageUrl);
+                    }
                 }
 
                 throw;
-            } 
+            }
         }
 
         public async Task<bool> DeleteAsync(int id)
         {
             var product = await _unitOfWork.Products.GetWithDetailsAsync(id);
-            if (product is null) return false;
-            
-                foreach(var image in product.Images)
-                {
-                    await _imageStorageService.DeleteAsync(image.ImageUrl);
-                }
+
+            if (product is null)
+                return false;
+
+            var imageUrls = product.Images
+                .Select(image => image.ImageUrl)
+                .Where(url => !string.IsNullOrWhiteSpace(url))
+                .ToList();
 
             _unitOfWork.Products.Delete(product);
+
             await _unitOfWork.SaveChangesAsync();
+
+            foreach (var imageUrl in imageUrls)
+            {
+                await TryDeleteImageAsync(imageUrl);
+            }
+
             return true;
         }
 
@@ -130,17 +154,22 @@ namespace Application.Services
         public async Task<ProductDto?> GetByIdAsync(int id)
         {
             var product = await _unitOfWork.Products.GetWithDetailsAsync(id);
-            if (product is null) return null;
-            
+
+            if (product is null)
+                return null;
+
             var incremented = await _unitOfWork.Products.IncrementViewCountAsync(id);
-            
+
             if (!incremented)
                 return null;
-            
+
             var dto = _mapper.Map<ProductDto>(product);
+
             dto.ViewCount++;
 
-            var summaries = await _unitOfWork.Reviews.GetRatingSummariesAsync(new[] { id });
+            var summaries = await _unitOfWork.Reviews.GetRatingSummariesAsync(
+                new[] { id });
+
             if (summaries.TryGetValue(id, out var summary))
             {
                 dto.AverageRating = Math.Round(summary.AverageRating, 1);
@@ -153,152 +182,221 @@ namespace Application.Services
         public async Task<bool> UpdateAsync(int id, UpdateProductDto dto)
         {
             var product = await _unitOfWork.Products.GetWithDetailsAsync(id);
-            if (product is null) return false;
+
+            if (product is null)
+                return false;
 
             _mapper.Map(dto, product);
-            
+
             await AssignTagsAsync(product, dto.TagIds);
 
-            var sale = SalePricingHelper.Configure(dto.OriginalPrice, dto.SalePrice, dto.SaleDurationMinutes);
+            var sale = SalePricingHelper.Configure(
+                dto.OriginalPrice,
+                dto.SalePrice,
+                dto.SaleDurationMinutes);
 
             product.SalePrice = sale.SalePrice;
             product.SaleStartAt = sale.SaleStartAt;
             product.SaleEndAt = sale.SaleEndAt;
-            
+
             _unitOfWork.Products.Update(product);
+
             await _unitOfWork.SaveChangesAsync();
+
             return true;
         }
-       
-        public async Task<bool> AddImageAsync(int id, ProductImageUploadDto uploadDto)
+
+        public async Task<bool> AddImageAsync(
+            int id,
+            ProductImageUploadDto uploadDto)
         {
             var product = await _unitOfWork.Products.GetWithDetailsAsync(id);
-            if (product is null) return false;
 
-            string? imageUrl = null;
+            if (product is null)
+                return false;
+
+            string? uploadedImageUrl = null;
+            var databaseSaved = false;
+
             try
             {
                 await using var image = uploadDto.Image;
 
-                var targetOrder = Math.Clamp(uploadDto.DisplayOrder, 0, product.Images.Count);
-                foreach (var existing in product.Images.Where(i => i.DisplayOrder >= targetOrder))
-                    existing.DisplayOrder += 1;
+                var targetOrder = Math.Clamp(
+                    uploadDto.DisplayOrder,
+                    1,
+                    product.Images.Count + 1);
 
-                var folderId = product.ImageFolderId;
                 var extension = Path.GetExtension(uploadDto.ImageName);
-                var imageName = $"{Guid.NewGuid()}{extension}";
+                var imageName = $"{Guid.NewGuid():N}{extension}";
 
-                imageUrl = await _imageStorageService.UploadAsync(
-                    image, $"Products/{product.ImageFolderId}", imageName, uploadDto.ContentType);
+                uploadedImageUrl = await _imageStorageService.UploadAsync(
+                    image,
+                    $"Products/{product.ImageFolderId}",
+                    imageName,
+                    uploadDto.ContentType);
 
-                // Only one image can be main
+                // Shift existing images to make room for the new image.
+                foreach (var existing in product.Images
+                             .Where(i => i.DisplayOrder >= targetOrder))
+                {
+                    existing.DisplayOrder++;
+                }
+
+                // Only one image can be main.
                 if (uploadDto.IsMain)
                 {
                     foreach (var existing in product.Images)
+                    {
                         existing.IsMain = false;
+                    }
                 }
 
                 var productImage = new ProductImage
                 {
                     ProductId = product.ProductId,
-                    ImageUrl = imageUrl,
+                    ImageUrl = uploadedImageUrl,
                     IsMain = uploadDto.IsMain,
-                    DisplayOrder = uploadDto.DisplayOrder
+                    DisplayOrder = targetOrder
                 };
 
                 await _unitOfWork.ProductImages.AddAsync(productImage);
+
                 await _unitOfWork.SaveChangesAsync();
 
-                _mapper.Map<ProductImageUploadDto>(productImage);
+                databaseSaved = true;
 
                 return true;
             }
             catch
             {
-                // Upload succeeded but the DB write failed — don't leave an orphaned file in S3.
-                if (!string.IsNullOrEmpty(imageUrl))
-                    await _imageStorageService.DeleteAsync(imageUrl);
+                if (!databaseSaved &&
+                    !string.IsNullOrWhiteSpace(uploadedImageUrl))
+                {
+                    await TryDeleteImageAsync(uploadedImageUrl);
+                }
+
                 throw;
             }
         }
+
         public async Task<bool> RemoveImageAsync(int productId, int imageId)
         {
             var product = await _unitOfWork.Products.GetWithDetailsAsync(productId);
-            if (product is null) return false;
 
-            var image = product.Images.FirstOrDefault(i => i.ImageId == imageId);
-            if (image is null) return false;
+            if (product is null)
+                return false;
+
+            var image = product.Images.FirstOrDefault(
+                i => i.ImageId == imageId);
+
+            if (image is null)
+                return false;
 
             var removedOrder = image.DisplayOrder;
-
             var wasMain = image.IsMain;
             var deletedUrl = image.ImageUrl;
 
             _unitOfWork.ProductImages.Delete(image);
 
-            foreach (var remaining in product.Images.Where(i => i.ImageId != imageId && i.DisplayOrder > removedOrder))
-                 remaining.DisplayOrder -= 1;
+            var remainingImages = product.Images
+                .Where(i => i.ImageId != imageId)
+                .ToList();
 
-            await _unitOfWork.SaveChangesAsync();
-            
-            await _imageStorageService.DeleteAsync(deletedUrl);
-            
+            // Reorder remaining images.
+            foreach (var remaining in remainingImages)
+            {
+                if (remaining.DisplayOrder > removedOrder)
+                {
+                    remaining.DisplayOrder--;
+                }
+            }
+
+            // Assign a new main image if the removed image was the main image.
             if (wasMain)
             {
-                var nextMain = product.Images
-                    .Where(i => i.ImageId != imageId)
+                foreach (var remaining in remainingImages)
+                {
+                    remaining.IsMain = false;
+                }
+
+                var nextMain = remainingImages
                     .OrderBy(i => i.DisplayOrder)
                     .FirstOrDefault();
 
                 if (nextMain is not null)
                 {
                     nextMain.IsMain = true;
-                    await _unitOfWork.SaveChangesAsync();
                 }
+            }
+
+            await _unitOfWork.SaveChangesAsync();
+
+            // Delete the physical image only after the database has committed.
+            if (!string.IsNullOrWhiteSpace(deletedUrl))
+            {
+                await TryDeleteImageAsync(deletedUrl);
             }
 
             return true;
         }
+
         public async Task<bool> SetMainImageAsync(int productId, int imageId)
         {
             var product = await _unitOfWork.Products.GetWithDetailsAsync(productId);
-            if (product is null) return false;
 
-            var target = product.Images.FirstOrDefault(i => i.ImageId == imageId);
-            if (target is null) return false;
+            if (product is null)
+                return false;
+
+            var target = product.Images.FirstOrDefault(
+                i => i.ImageId == imageId);
+
+            if (target is null)
+                return false;
 
             foreach (var image in product.Images)
+            {
                 image.IsMain = image.ImageId == imageId;
+            }
 
             await _unitOfWork.SaveChangesAsync();
+
             return true;
         }
 
         public async Task<bool> SetSpecificationsAsync(int productId, List<UpsertProductSpecificationDto> specs)
         {
             var product = await _unitOfWork.Products.GetWithDetailsAsync(productId);
-            if (product is null) return false;
-            
+
+            if (product is null)
+                return false;
+
             foreach (var existing in product.Specifications.ToList())
+            {
                 _unitOfWork.ProductSpecifications.Delete(existing);
+            }
 
             foreach (var spec in specs)
             {
-                await _unitOfWork.ProductSpecifications.AddAsync(new ProductSpecification
-                {
-                    ProductId = productId,
-                    Key = spec.Key,
-                    Value = spec.Value,
-                    DisplayOrder = spec.DisplayOrder,
-                    IsMain = spec.IsMain
-                });
+                await _unitOfWork.ProductSpecifications.AddAsync(
+                    new ProductSpecification
+                    {
+                        ProductId = productId,
+                        Key = spec.Key,
+                        Value = spec.Value,
+                        DisplayOrder = spec.DisplayOrder,
+                        IsMain = spec.IsMain
+                    });
             }
 
             await _unitOfWork.SaveChangesAsync();
+
             return true;
         }
 
-        public async Task<bool> SetAttributesAsync(int productId, SetProductAttributesDto dto)
+        public async Task<bool> SetAttributesAsync(
+            int productId,
+            SetProductAttributesDto dto)
         {
             var product = await _unitOfWork.Products.GetWithDetailsAsync(productId);
 
@@ -306,7 +404,9 @@ namespace Application.Services
                 return false;
 
             if (product.Variants.Any())
+            {
                 throw new BadRequestException("Product attributes cannot be changed while variants exist.");
+            }
 
             foreach (var existing in product.Attributes.ToList())
             {
@@ -336,14 +436,17 @@ namespace Application.Services
 
             return true;
         }
-      
+
         public async Task<IReadOnlyList<ProductDto>> GetSimilarProductsAsync(int productId, int count = 8, CancellationToken cancellationToken = default)
         {
-            var products = await _unitOfWork.Products.GetSimilarProductsAsync(productId, count, cancellationToken);
+            var products = await _unitOfWork.Products.GetSimilarProductsAsync(
+                productId,
+                count,
+                cancellationToken);
 
             return _mapper.Map<List<ProductDto>>(products);
         }
-        
+
         private async Task AssignTagsAsync(Product product, List<int> tagIds)
         {
             var uniqueTagIds = tagIds.Distinct().ToList();
@@ -351,12 +454,28 @@ namespace Application.Services
             var tags = await _unitOfWork.ProductTags.GetByIdsAsync(uniqueTagIds);
 
             if (tags.Count != uniqueTagIds.Count)
+            {
                 throw new NotFoundException("One or more tags were not found.");
+            }
 
             product.ProductTags.Clear();
 
             foreach (var tag in tags)
+            {
                 product.ProductTags.Add(tag);
+            }
+        }
+
+        private async Task TryDeleteImageAsync(string imageUrl)
+        {
+            try
+            {
+                await _imageStorageService.DeleteAsync(imageUrl);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to delete product image from storage. ImageUrl: {ImageUrl}", imageUrl);
+            }
         }
     }
 }
