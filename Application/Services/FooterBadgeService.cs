@@ -4,6 +4,7 @@ using Application.Interfaces.Common;
 using Application.Interfaces.Footer;
 using AutoMapper;
 using Domain.Entities;
+using Microsoft.Extensions.Logging;
 
 namespace Application.Services;
 
@@ -12,21 +13,28 @@ public class FooterBadgeService : IFooterBadgeService
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
     private readonly IImageStorageService _imageStorageService;
+    private readonly ILogger<FooterBadgeService> _logger;
 
-    public FooterBadgeService(IUnitOfWork unitOfWork, IMapper mapper, IImageStorageService imageStorageService)
+    public FooterBadgeService(
+        IUnitOfWork unitOfWork,
+        IMapper mapper,
+        IImageStorageService imageStorageService,
+        ILogger<FooterBadgeService> logger)
     {
         _unitOfWork = unitOfWork;
         _mapper = mapper;
         _imageStorageService = imageStorageService;
+        _logger = logger;
     }
 
-    public async Task<IEnumerable<FooterBadgeDto>> GetActiveBadgesAsync(CancellationToken cancellationToken = default)
+    public async Task<IEnumerable<FooterBadgeDto>> GetActiveBadgesAsync(
+        CancellationToken cancellationToken = default)
     {
         var badges = await _unitOfWork.FooterBadges.GetActiveBadgesAsync(cancellationToken);
 
         return _mapper.Map<IEnumerable<FooterBadgeDto>>(badges);
     }
-    
+
     public async Task<PagedResult<FooterBadgeDto>> GetAllAsync(PaginationRequest request, CancellationToken cancellationToken = default)
     {
         var result = await _unitOfWork.FooterBadges.GetAllPagedAsync(request, cancellationToken);
@@ -49,7 +57,8 @@ public class FooterBadgeService : IFooterBadgeService
 
     public async Task<int> CreateAsync(CreateFooterBadgeDto dto)
     {
-        string? imageUrl = null;
+        string? uploadedImageUrl = null;
+        var badgeSaved = false;
 
         try
         {
@@ -60,25 +69,30 @@ public class FooterBadgeService : IFooterBadgeService
             badge.CreatedAt = DateTime.UtcNow;
 
             var extension = Path.GetExtension(dto.ImageName);
-            var imageName = $"main{extension}";
+            var imageName = $"main-{Guid.NewGuid():N}{extension}";
 
-            imageUrl = await _imageStorageService.UploadAsync(
+            uploadedImageUrl = await _imageStorageService.UploadAsync(
                 dto.Image,
                 $"FooterBadges/{badge.ImageFolderId}/images",
                 imageName,
                 dto.ContentType);
 
-            badge.ImageUrl = imageUrl;
+            badge.ImageUrl = uploadedImageUrl;
 
             await _unitOfWork.FooterBadges.AddAsync(badge);
+
             await _unitOfWork.SaveChangesAsync();
+
+            badgeSaved = true;
 
             return badge.Id;
         }
         catch
         {
-            if (!string.IsNullOrEmpty(imageUrl))
-                await _imageStorageService.DeleteAsync(imageUrl);
+            if (!badgeSaved && !string.IsNullOrWhiteSpace(uploadedImageUrl))
+            {
+                await TryDeleteImageAsync(uploadedImageUrl);
+            }
 
             throw;
         }
@@ -92,7 +106,9 @@ public class FooterBadgeService : IFooterBadgeService
             return false;
 
         var oldImageUrl = badge.ImageUrl;
+
         string? newImageUrl = null;
+        var databaseSaved = false;
 
         try
         {
@@ -103,7 +119,7 @@ public class FooterBadgeService : IFooterBadgeService
             if (dto.Image is not null)
             {
                 var extension = Path.GetExtension(dto.ImageName);
-                var imageName = $"main{extension}";
+                var imageName = $"main-{Guid.NewGuid():N}{extension}";
 
                 newImageUrl = await _imageStorageService.UploadAsync(
                     dto.Image,
@@ -117,19 +133,25 @@ public class FooterBadgeService : IFooterBadgeService
             _unitOfWork.FooterBadges.Update(badge);
 
             await _unitOfWork.SaveChangesAsync();
+
+            databaseSaved = true;
         }
         catch
         {
-            if (!string.IsNullOrEmpty(newImageUrl))
-                await _imageStorageService.DeleteAsync(newImageUrl);
+            if (!databaseSaved && !string.IsNullOrWhiteSpace(newImageUrl))
+            {
+                await TryDeleteImageAsync(newImageUrl);
+            }
 
             throw;
         }
 
-        if (newImageUrl is not null &&
-            !string.Equals(oldImageUrl, newImageUrl, StringComparison.OrdinalIgnoreCase))
+        // Delete the previous image only after the database has committed.
+        if (!string.IsNullOrWhiteSpace(newImageUrl) &&
+            !string.IsNullOrWhiteSpace(oldImageUrl) &&
+            !string.Equals(oldImageUrl, newImageUrl, StringComparison.Ordinal))
         {
-            await _imageStorageService.DeleteAsync(oldImageUrl);
+            await TryDeleteImageAsync(oldImageUrl);
         }
 
         return true;
@@ -148,8 +170,23 @@ public class FooterBadgeService : IFooterBadgeService
 
         await _unitOfWork.SaveChangesAsync();
 
-        await _imageStorageService.DeleteAsync(imageUrl);
+        if (!string.IsNullOrWhiteSpace(imageUrl))
+        {
+            await TryDeleteImageAsync(imageUrl);
+        }
 
         return true;
+    }
+
+    private async Task TryDeleteImageAsync(string imageUrl)
+    {
+        try
+        {
+            await _imageStorageService.DeleteAsync(imageUrl);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to delete footer badge image from storage. ImageUrl: {ImageUrl}", imageUrl);
+        }
     }
 }
