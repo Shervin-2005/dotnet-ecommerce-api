@@ -1,11 +1,11 @@
 ﻿using Application.DTOs.Brand;
 using Application.DTOs.Common;
-using Application.Interfaces;
 using Application.Interfaces.Brand;
 using Application.Interfaces.Common;
 using AutoMapper;
 using Domain.Entities;
 using Domain.Exceptions;
+using Microsoft.Extensions.Logging;
 
 namespace Application.Services
 {
@@ -14,45 +14,63 @@ namespace Application.Services
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
         private readonly IImageStorageService _imageStorageService;
+        private readonly ILogger<BrandService> _logger;
 
-        public BrandService(IUnitOfWork unitOfWork, IMapper mapper, IImageStorageService imageStorageService)
+        public BrandService(
+            IUnitOfWork unitOfWork,
+            IMapper mapper,
+            IImageStorageService imageStorageService,
+            ILogger<BrandService> logger)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
             _imageStorageService = imageStorageService;
+            _logger = logger;
         }
 
         public async Task<BrandDto> CreateAsync(CreateBrandDto dto)
         {
-            string imageUrl = "";
+            string? uploadedImageUrl = null;
+            var brandSaved = false;
+
             try
             {
                 var brandGroup = await _unitOfWork.BrandGroups.GetByIdAsync(dto.BrandGroupId);
 
                 if (brandGroup is null)
                     throw new NotFoundException("Brand group not found.");
-                
+
                 var brand = _mapper.Map<Brand>(dto);
 
                 var extension = Path.GetExtension(dto.ImageName);
-                var imageName = $"main{extension}";
+                var imageName = $"main-{Guid.NewGuid():N}{extension}";
 
                 var folderId = Guid.NewGuid();
                 brand.ImageFolderId = folderId;
-                imageUrl = await _imageStorageService.UploadAsync(dto.Image, $"Brands/{folderId}/images",
-                                                                  imageName, dto.ContentType);
-                brand.MainImageUrl = imageUrl;
+
+                uploadedImageUrl = await _imageStorageService.UploadAsync(
+                    dto.Image,
+                    $"Brands/{folderId}/images",
+                    imageName,
+                    dto.ContentType);
+
+                brand.MainImageUrl = uploadedImageUrl;
 
                 await _unitOfWork.Brands.AddAsync(brand);
+
                 await _unitOfWork.SaveChangesAsync();
+
+                brandSaved = true;
+
                 return _mapper.Map<BrandDto>(brand);
             }
-            catch (Exception)
+            catch
             {
-                if (!string.IsNullOrEmpty(imageUrl))
+                if (!brandSaved && !string.IsNullOrWhiteSpace(uploadedImageUrl))
                 {
-                    await _imageStorageService.DeleteAsync(imageUrl);
+                    await TryDeleteImageAsync(uploadedImageUrl);
                 }
+
                 throw;
             }
         }
@@ -60,14 +78,22 @@ namespace Application.Services
         public async Task<bool> DeleteAsync(int id)
         {
             var brand = await _unitOfWork.Brands.GetByIdAsync(id);
-            if (brand is null) return false;
-            
-            await _imageStorageService.DeleteAsync(brand.MainImageUrl);
+
+            if (brand is null)
+                return false;
+
+            var imageUrl = brand.MainImageUrl;
 
             _unitOfWork.Brands.Delete(brand);
-            await _unitOfWork.SaveChangesAsync();
-            return true;
 
+            await _unitOfWork.SaveChangesAsync();
+
+            if (!string.IsNullOrWhiteSpace(imageUrl))
+            {
+                await TryDeleteImageAsync(imageUrl);
+            }
+
+            return true;
         }
 
         public async Task<PagedResult<BrandDto>> GetAllAsync(PaginationRequest request, CancellationToken cancellationToken = default)
@@ -88,18 +114,17 @@ namespace Application.Services
         public async Task<BrandDto?> GetByIdAsync(int id)
         {
             var brand = await _unitOfWork.Brands.GetByIdAsync(id);
+
             return brand is null ? null : _mapper.Map<BrandDto>(brand);
         }
 
         public async Task<bool> UpdateAsync(int id, UpdateBrandDto dto)
         {
-            string? newImageUrl = null;
-
             var brand = await _unitOfWork.Brands.GetByIdAsync(id);
 
-            if (brand is null) 
+            if (brand is null)
                 return false;
-            
+
             if (dto.BrandGroupId.HasValue)
             {
                 var brandGroup = await _unitOfWork.BrandGroups.GetByIdAsync(dto.BrandGroupId.Value);
@@ -111,17 +136,24 @@ namespace Application.Services
             }
 
             var oldImageUrl = brand.MainImageUrl;
-            
+
+            string? newImageUrl = null;
+            var databaseSaved = false;
+
             try
             {
-                brand.BrandName= dto.BrandName;
-                
+                brand.BrandName = dto.BrandName;
+
                 if (dto.Image is not null)
                 {
                     var extension = Path.GetExtension(dto.ImageName);
-                    var imageName = $"main{extension}";
+                    var imageName = $"main-{Guid.NewGuid():N}{extension}";
 
-                    newImageUrl = await _imageStorageService.UploadAsync(dto.Image, $"Brands/{brand.ImageFolderId}/images", imageName, dto.ContentType!);
+                    newImageUrl = await _imageStorageService.UploadAsync(
+                        dto.Image,
+                        $"Brands/{brand.ImageFolderId}/images",
+                        imageName,
+                        dto.ContentType!);
 
                     brand.MainImageUrl = newImageUrl;
                 }
@@ -130,22 +162,39 @@ namespace Application.Services
 
                 await _unitOfWork.SaveChangesAsync();
 
-                if (newImageUrl is not null && !string.IsNullOrEmpty(oldImageUrl) && !string.Equals(oldImageUrl, newImageUrl, StringComparison.OrdinalIgnoreCase))
-                {
-                    await _imageStorageService.DeleteAsync(oldImageUrl);
-                }
-
-                return true;
+                databaseSaved = true;
             }
             catch
             {
-                if (newImageUrl is not null)
+                if (!databaseSaved && !string.IsNullOrWhiteSpace(newImageUrl))
                 {
-                    await _imageStorageService.DeleteAsync(newImageUrl);
+                    await TryDeleteImageAsync(newImageUrl);
                 }
+
                 throw;
             }
-            
+
+            // Delete the previous image only after the database has committed.
+            if (!string.IsNullOrWhiteSpace(newImageUrl) &&
+                !string.IsNullOrWhiteSpace(oldImageUrl) &&
+                !string.Equals(oldImageUrl, newImageUrl, StringComparison.Ordinal))
+            {
+                await TryDeleteImageAsync(oldImageUrl);
+            }
+
+            return true;
+        }
+
+        private async Task TryDeleteImageAsync(string imageUrl)
+        {
+            try
+            {
+                await _imageStorageService.DeleteAsync(imageUrl);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to delete brand image from storage. ImageUrl: {ImageUrl}", imageUrl);
+            }
         }
     }
 }
