@@ -7,6 +7,7 @@ using AutoMapper;
 using Domain.Entities;
 using Domain.Exceptions;
 using Moq;
+using Microsoft.Extensions.Logging;
 
 namespace Application.UnitTests.Services;
 
@@ -16,6 +17,7 @@ public class CategoryServiceTests
     private readonly Mock<ICategoryRepository> _categoryRepositoryMock;
     private readonly Mock<IMapper> _mapperMock;
     private readonly Mock<IImageStorageService> _imageStorageServiceMock;
+    private readonly Mock<ILogger<CategoryService>> _loggerMock;
 
     private readonly CategoryService _categoryService;
 
@@ -25,6 +27,7 @@ public class CategoryServiceTests
         _categoryRepositoryMock = new Mock<ICategoryRepository>();
         _mapperMock = new Mock<IMapper>();
         _imageStorageServiceMock = new Mock<IImageStorageService>();
+        _loggerMock = new Mock<ILogger<CategoryService>>();
 
         _unitOfWorkMock
             .Setup(u => u.Categories)
@@ -33,7 +36,8 @@ public class CategoryServiceTests
         _categoryService = new CategoryService(
             _unitOfWorkMock.Object,
             _mapperMock.Object,
-            _imageStorageServiceMock.Object);
+            _imageStorageServiceMock.Object,
+            _loggerMock.Object);
     }
     
     [Fact]
@@ -387,7 +391,7 @@ public class CategoryServiceTests
             .Setup(s => s.UploadAsync(
                 dto.Image,
                 It.Is<string>(p => p.StartsWith("Categories/") && p.EndsWith("/images")),
-                "main.jpg",
+                It.Is<string>(name => name.StartsWith("main-") && name.EndsWith(".jpg")),
                 dto.ContentType))
             .ReturnsAsync("coffee-image-url");
 
@@ -412,7 +416,7 @@ public class CategoryServiceTests
             s => s.UploadAsync(
                 dto.Image,
                 It.IsAny<string>(),
-                "main.jpg",
+                It.Is<string>(name => name.StartsWith("main-") && name.EndsWith(".jpg")),
                 dto.ContentType),
             Times.Once);
     }
@@ -444,7 +448,7 @@ public class CategoryServiceTests
             .Setup(s => s.UploadAsync(
                 dto.Image,
                 It.IsAny<string>(),
-                "main.jpg",
+                It.Is<string>(name => name.StartsWith("main-") && name.EndsWith(".jpg")),
                 dto.ContentType))
             .ReturnsAsync("espresso-image-url");
 
@@ -515,7 +519,7 @@ public class CategoryServiceTests
             .Setup(s => s.UploadAsync(
                 dto.Image,
                 It.IsAny<string>(),
-                "main.jpg",
+                It.Is<string>(name => name.StartsWith("main-") && name.EndsWith(".jpg")),
                 dto.ContentType))
             .ReturnsAsync("coffee-image-url");
 
@@ -818,7 +822,7 @@ public class CategoryServiceTests
             .Setup(s => s.UploadAsync(
                 image,
                 $"Categories/{folderId}/images",
-                "main.png",
+                It.Is<string>(name => name.StartsWith("main-") && name.EndsWith(".png")),
                 "image/png"))
             .ReturnsAsync("new-image.png");
 
@@ -833,7 +837,7 @@ public class CategoryServiceTests
             s => s.UploadAsync(
                 image,
                 $"Categories/{folderId}/images",
-                "main.png",
+                It.Is<string>(name => name.StartsWith("main-") && name.EndsWith(".png")),
                 "image/png"),
             Times.Once);
 
@@ -866,7 +870,7 @@ public class CategoryServiceTests
             .Setup(s => s.UploadAsync(
                 image,
                 $"Categories/{folderId}/images",
-                "main.png",
+                It.Is<string>(name => name.StartsWith("main-") && name.EndsWith(".png")),
                 "image/png"))
             .ReturnsAsync("new-image.png");
 
@@ -948,4 +952,207 @@ public class CategoryServiceTests
             u => u.SaveChangesAsync(),
             Times.Once);
     }
+
+
+    [Fact]
+    public async Task CreateAsync_WhenUploadFails_DoesNotTryToDeleteImage()
+    {
+        // Arrange
+        var dto = CreateCategoryDto();
+
+        var category = new Category
+        {
+            CategoryName = "Coffee"
+        };
+
+        _mapperMock
+            .Setup(m => m.Map<Category>(dto))
+            .Returns(category);
+
+        _imageStorageServiceMock
+            .Setup(s => s.UploadAsync(
+                dto.Image,
+                It.IsAny<string>(),
+                It.IsAny<string>(),
+                dto.ContentType))
+            .ThrowsAsync(new Exception("Storage error"));
+
+        // Act & Assert
+        await Assert.ThrowsAsync<Exception>(
+            () => _categoryService.CreateAsync(dto));
+
+        _categoryRepositoryMock.Verify(
+            r => r.AddAsync(It.IsAny<Category>()),
+            Times.Never);
+
+        _unitOfWorkMock.Verify(
+            u => u.SaveChangesAsync(),
+            Times.Never);
+
+        _imageStorageServiceMock.Verify(
+            s => s.DeleteAsync(It.IsAny<string>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task CreateAsync_WhenMappingResultFailsAfterSaving_DoesNotDeleteUploadedImage()
+    {
+        // Arrange
+        var dto = CreateCategoryDto();
+
+        var category = new Category
+        {
+            CategoryName = "Coffee"
+        };
+
+        _mapperMock
+            .Setup(m => m.Map<Category>(dto))
+            .Returns(category);
+
+        _imageStorageServiceMock
+            .Setup(s => s.UploadAsync(
+                dto.Image,
+                It.IsAny<string>(),
+                It.IsAny<string>(),
+                dto.ContentType))
+            .ReturnsAsync("coffee-image-url");
+
+        _mapperMock
+            .Setup(m => m.Map<CategoryDto>(category))
+            .Throws(new Exception("Mapping error"));
+
+        // Act & Assert
+        await Assert.ThrowsAsync<Exception>(
+            () => _categoryService.CreateAsync(dto));
+
+        _unitOfWorkMock.Verify(
+            u => u.SaveChangesAsync(),
+            Times.Once);
+
+        _imageStorageServiceMock.Verify(
+            s => s.DeleteAsync("coffee-image-url"),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task UpdateAsync_WhenDeletingOldImageFails_ReturnsTrueAndKeepsNewImage()
+    {
+        // Arrange
+        const int id = 1;
+        var folderId = Guid.NewGuid();
+
+        var category = new Category
+        {
+            CategoryId = id,
+            CategoryName = "Coffee",
+            MainImageUrl = "old-image.jpg",
+            ImageFolderId = folderId
+        };
+
+        var image = new MemoryStream(new byte[] { 1, 2, 3 });
+        var dto = CreateUpdateCategoryDto(image: image);
+
+        _categoryRepositoryMock
+            .Setup(r => r.GetByIdAsync(id))
+            .ReturnsAsync(category);
+
+        _imageStorageServiceMock
+            .Setup(s => s.UploadAsync(
+                image,
+                $"Categories/{folderId}/images",
+                It.Is<string>(name =>
+                    name.StartsWith("main-") && name.EndsWith(".png")),
+                "image/png"))
+            .ReturnsAsync("new-image.png");
+
+        _imageStorageServiceMock
+            .Setup(s => s.DeleteAsync("old-image.jpg"))
+            .ThrowsAsync(new Exception("Storage deletion failed"));
+
+        // Act
+        var result = await _categoryService.UpdateAsync(id, dto);
+
+        // Assert
+        Assert.True(result);
+        Assert.Equal("new-image.png", category.MainImageUrl);
+
+        _unitOfWorkMock.Verify(
+            u => u.SaveChangesAsync(),
+            Times.Once);
+
+        _imageStorageServiceMock.Verify(
+            s => s.DeleteAsync("old-image.jpg"),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task DeleteAsync_WhenSavingFails_DoesNotDeleteImage()
+    {
+        // Arrange
+        const int id = 1;
+
+        var category = new Category
+        {
+            CategoryId = id,
+            CategoryName = "Coffee",
+            MainImageUrl = "coffee.jpg"
+        };
+
+        _categoryRepositoryMock
+            .Setup(r => r.GetByIdAsync(id))
+            .ReturnsAsync(category);
+
+        _unitOfWorkMock
+            .Setup(u => u.SaveChangesAsync())
+            .ThrowsAsync(new Exception("Database error"));
+
+        // Act & Assert
+        await Assert.ThrowsAsync<Exception>(
+            () => _categoryService.DeleteAsync(id));
+
+        _categoryRepositoryMock.Verify(
+            r => r.Delete(category),
+            Times.Once);
+
+        _imageStorageServiceMock.Verify(
+            s => s.DeleteAsync(It.IsAny<string>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task DeleteAsync_WhenDeletingImageFails_ReturnsTrue()
+    {
+        // Arrange
+        const int id = 1;
+
+        var category = new Category
+        {
+            CategoryId = id,
+            CategoryName = "Coffee",
+            MainImageUrl = "coffee.jpg"
+        };
+
+        _categoryRepositoryMock
+            .Setup(r => r.GetByIdAsync(id))
+            .ReturnsAsync(category);
+
+        _imageStorageServiceMock
+            .Setup(s => s.DeleteAsync("coffee.jpg"))
+            .ThrowsAsync(new Exception("Storage deletion failed"));
+
+        // Act
+        var result = await _categoryService.DeleteAsync(id);
+
+        // Assert
+        Assert.True(result);
+
+        _unitOfWorkMock.Verify(
+            u => u.SaveChangesAsync(),
+            Times.Once);
+
+        _imageStorageServiceMock.Verify(
+            s => s.DeleteAsync("coffee.jpg"),
+            Times.Once);
+    }
+
 }
